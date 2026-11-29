@@ -232,17 +232,17 @@ def bloco_validacao(ea):
             f'EJA</strong>. O cálculo deste projeto não tem a categoria EJA, então conta como '
             f'evadido quem saiu do ensino médio regular para a educação de jovens e adultos.</p>'
             +f'<p class="{"destaque-ok" if dentro else "alerta-box"}">A faixa estimada pelo '
-             f'projeto para Rondônia em 2021→2022 é de <strong>{faixa[0]:.1f}% a {faixa[1]:.1f}%'
-             f'</strong>. O comparável oficial do INEP é de <strong>{v["comparavel_oficial"]:.1f}%'
-             f'</strong>, que <strong>{"cai dentro" if dentro else "fica fora"}</strong> da faixa. '
-             f'É a primeira validação externa do projeto.</p>'.replace('.',',')
-            +f'<p class="nota">O comparável soma evasão ({v["componente_evasao"]:.1f}%) e migração '
-             f'para EJA ({v["componente_migracao_eja"]:.1f}%), ponderadas pela matrícula de 1ª e 2ª '
+             f'projeto para Rondônia em 2021→2022 é de <strong>{num(faixa[0],1)}% a '
+             f'{num(faixa[1],1)}%</strong>. O comparável oficial do INEP é de '
+             f'<strong>{num(v["comparavel_oficial"],1)}%</strong>, que '
+             f'<strong>{"cai dentro" if dentro else "fica fora"}</strong> da faixa. '
+             f'É a primeira validação externa do projeto.</p>'
+            +f'<p class="nota">O comparável soma evasão ({num(v["componente_evasao"],1)}%) e migração '
+             f'para EJA ({num(v["componente_migracao_eja"],1)}%), ponderadas pela matrícula de 1ª e 2ª '
              f'série, porque a coorte do projeto exclui a 3ª série. Logo, o que o projeto mede é '
              f'<strong>saída do ensino médio regular</strong>, não evasão isolada: '
              f'<strong>{pct(eja["fatia_da_saida_que_e_eja_em_RO"])}</strong> dessa saída em '
              f'Rondônia é migração para EJA, de alunos que continuam estudando.</p>'
-             .replace('.',',')
             +'<h3>Qual série concentra a perda</h3>'+tab_serie
             +f'<p class="nota">A <strong>2ª série é o gargalo</strong>, não a 1ª. A coorte do '
              f'projeto, decomposta para {cp["transicao"].replace("->","→")}, concorda com o padrão '
@@ -296,8 +296,8 @@ def bloco_trajetoria(e12,e11,e10):
             +f'<p class="destaque-ok">Nas <strong>50 escolas de maior escore</strong>, '
              f'{pct(melhor["precisao_top50"])} estão de fato no quartil crítico, contra '
              f'{pct(prev)} de uma lista ao acaso — <strong>'
-             f'{float(melhor["precisao_top50"])/prev:.1f} vezes</strong> a taxa base. É o número '
-             f'que importa para entregar uma lista de visita.</p>'.replace('.',',')
+             f'{num(float(melhor["precisao_top50"])/prev,1)} vezes</strong> a taxa base. É o '
+             f'número que importa para entregar uma lista de visita.</p>'
             +f'<p>Os <strong>{len(bons)} de {len(comp)} modelos</strong> superam o chute trivial '
              f'com intervalo de confiança acima de zero. A margem do '
              f'{melhor["algoritmo"]} é de {num(c.get("delta_f1_vs_trivial"))} '
@@ -426,7 +426,7 @@ def bloco_mecanismo(ed):
              f'entre os estados. A <strong>migração para EJA não é história da 2ª série</strong>: '
              f'responde por {num(ed["fatia_eja_na_saida"]["1a_serie"],1)}% da saída da 1ª e '
              f'{num(ed["fatia_eja_na_saida"]["2a_serie"],1)}% da 2ª — fatia igual, e a 2ª perde '
-             f'mais no total, não mais para a EJA.</p>'.replace('.',',')
+             f'mais no total, não mais para a EJA.</p>'
             +f'<p class="nota">{dist["ressalva"]}. E as duas medidas de série não têm o mesmo '
              f'denominador: a oficial mede a perda entre quem estava na série, a do projeto entre '
              f'quem deveria chegar à seguinte — por isso a concordância por UF é fraca mesmo com '
@@ -474,6 +474,48 @@ def bloco_curvas(ee):
             +f'<p class="{"destaque-ok" if ee["satura"] else "alerta-box"}">'
              f'<strong>Veredito:</strong> {ee["veredito"]}.</p>'
             +f'<div class="grafico">{imagem("etapa_e_curva_ablacao.png")}</div>')
+
+
+# Regras só para a impressão: a tela usa largura fluida, o papel precisa de
+# margens, de não cortar tabela no meio e de não estourar as imagens.
+CSS_IMPRESSAO="""
+@page { size: A4; margin: 14mm 12mm; }
+body { background: #fff !important; font-size: 9.5pt; }
+main, .cartoes { max-width: none !important; }
+h1 { font-size: 20pt; }
+h2 { font-size: 13pt; break-after: avoid; }
+h3 { font-size: 11pt; break-after: avoid; }
+table { break-inside: avoid; font-size: 8.5pt; width: 100%; }
+tr, thead { break-inside: avoid; }
+img { max-width: 100% !important; height: auto !important; break-inside: avoid; }
+.grafico, .cartao { break-inside: avoid; }
+p, li { orphans: 3; widows: 3; }
+"""
+
+
+def gerar_pdf(p):
+    """Grava o PDF ao lado do HTML, se o WeasyPrint estiver disponível.
+
+    É importação opcional de propósito: o WeasyPrint não entra no
+    requirements.txt para não obrigar quem só quer rodar as análises a
+    instalar as bibliotecas de renderização. Quem quiser o PDF instala com
+    'pip install weasyprint' e roda o relatório de novo.
+    """
+    try:
+        from weasyprint import HTML as _HTML, CSS as _CSS
+    except ImportError:
+        p.info('PDF não gerado: o WeasyPrint não está instalado. Para gerar, use '
+               '"pip install weasyprint" e rode este script de novo')
+        return None
+    try:
+        destino=SAIDA.with_suffix('.pdf')
+        _HTML(filename=str(SAIDA)).write_pdf(str(destino),
+                                             stylesheets=[_CSS(string=CSS_IMPRESSAO)])
+        p.ok(f'{destino.name} ({destino.stat().st_size/1024:.0f} KB)')
+        return destino
+    except Exception as erro:
+        p.aviso(f'PDF não gerado: {erro}')
+        return None
 
 
 def main():
@@ -544,10 +586,9 @@ def main():
         cartoes+=(f'<div class="cartao"><span class="rotulo">validação externa contra o INEP'
                   f'</span>'
                   f'<span class="valor">{"passa" if v["dentro_da_faixa"] else "falha"}</span>'
-                  f'<span class="pe">oficial {v["comparavel_oficial"]:.1f}% dentro da faixa '
-                  f'{v["faixa_estimada_pelo_projeto"][0]:.1f}–'
-                  f'{v["faixa_estimada_pelo_projeto"][1]:.1f}% do projeto</span></div>'
-                  .replace('.',','))
+                  f'<span class="pe">oficial {num(v["comparavel_oficial"],1)}% dentro da faixa '
+                  f'{num(v["faixa_estimada_pelo_projeto"][0],1)}–'
+                  f'{num(v["faixa_estimada_pelo_projeto"][1],1)}% do projeto</span></div>')
         cartoes+=(f'<div class="cartao"><span class="rotulo">da saída medida, quanto é EJA</span>'
                   f'<span class="valor">'
                   f'{pct(ea["achado_eja"]["fatia_da_saida_que_e_eja_em_RO"])}</span>'
@@ -588,6 +629,7 @@ def main():
         limitacoes=''.join(f'<li>{x}</li>' for x in unicas))
     SAIDA.write_text(html,encoding='utf-8')
     p.ok(f'{SAIDA.name} ({SAIDA.stat().st_size/1024:.0f} KB)')
+    gerar_pdf(p)
     p.destaque(f'abra: {SAIDA}')
     p.fim_etapa()
     p.encerrar()

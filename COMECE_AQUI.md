@@ -92,6 +92,19 @@ xdg-open resultados/relatorio.html
 
 O relatório está organizado em oito seções, na ordem em que um estudo de aprendizado de máquina deve ser lido: o alvo e como ele é validado, os dados, o modelo, de onde vem o teto de desempenho, três diagnósticos do que limita a previsão, e a aplicação prática.
 
+### Versão em PDF
+
+O repositório já traz `resultados/relatorio.pdf`, com as mesmas 19 páginas em A4, pronto para imprimir ou anexar.
+
+Para regerá-lo, basta ter o WeasyPrint instalado: o `14_relatorio.py` grava o PDF sozinho logo depois do HTML.
+
+```bash
+pip install weasyprint
+python executar.py relatorio
+```
+
+É opcional de propósito — o WeasyPrint **não** está no `requirements.txt`, para não obrigar quem só quer rodar as análises a instalar bibliotecas de renderização. Sem ele, o programa avisa numa linha e segue normalmente, gerando só o HTML.
+
 ## Quanto tempo leva, de verdade
 
 Medido numa rodada completa, em um computador comum:
