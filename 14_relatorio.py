@@ -380,6 +380,102 @@ def bloco_municipal(e13):
             +f'<div class="grafico">{imagem("etapa13_municipal.png")}</div>')
 
 
+def bloco_mecanismo(ed):
+    """Etapa D: o mecanismo da 2ª série nos 27 estados. Mecanismo, não motivo."""
+    if not ed:return ('<p class="vazio">Execute 20_mecanismo_series.py para gerar esta seção.</p>')
+    m=ed['medias_por_destino_e_serie'];c=ed['contagens'];dist=ed['distorcao_idade_serie']
+    rot={'promocao':'promoção','repetencia':'repetência','evasao':'evasão',
+         'migracao_eja':'migração para EJA'}
+    tab=tabela(['destino','1ª série','2ª série','3ª série'],
+        [[rot[d],pct(m[d]['1a']/100),pct(m[d]['2a']/100),pct(m[d]['3a']/100)]
+         for d in ('promocao','repetencia','evasao','migracao_eja')])
+    ufs=sorted(ed['por_uf'],key=lambda d:-(d['saida_2a'] or 0))
+    extremos=tabela(['UF','região','saída 1ª','saída 2ª','saída 3ª','a troca aparece?'],
+        [[d['uf'],d['regiao'],pct((d['saida_1a'] or 0)/100),pct((d['saida_2a'] or 0)/100),
+          pct((d['saida_3a'] or 0)/100),
+          f"<strong>{'sim' if d['troca_retencao_por_saida'] else 'não'}</strong>"]
+         for d in ufs[:3]+ufs[-3:]],'estreita')
+    reg=tabela(['região','UFs','saída 1ª','saída 2ª','saída 3ª','com a troca'],
+        [[d['regiao'],d['ufs'],pct(d['saida_1a']/100),pct(d['saida_2a']/100),
+          pct(d['saida_3a']/100),f"{d['ufs_com_troca']} de {d['ufs']}"]
+         for d in ed['por_regiao']],'estreita')
+    return ('<p class="alerta-box"><strong>Esta seção mostra mecanismo, não motivo.</strong> '
+            'Para onde os alunos vão, os dados respondem, porque os quatro destinos do INEP somam '
+            '100% e são contabilidade fechada. <strong>Por que</strong> o aluno saiu não está em '
+            'nenhum arquivo do INEP: o Censo não tem campo de motivo de saída e os microdados '
+            'individuais foram suprimidos em 2022.</p>'
+            +f'<p>Médias das 27 unidades da federação, rede pública, transição 2021/2022:</p>'
+            +tab
+            +'<p class="destaque-ok">A <strong>2ª série reprova MENOS que a 1ª</strong> e ainda '
+             'assim perde muito mais aluno. Na 1ª série a escola segura o aluno em dificuldade '
+             'reprovando-o; na 2ª a reprovação cai e a saída salta. Como os destinos somam 100%, '
+             'é uma <strong>troca aritmética de retenção por saída</strong>, não coincidência de '
+             'dois indicadores.</p>'
+            +tabela(['o padrão aparece em quantos estados','contagem'],
+                [['a 2ª série é a de maior saída',
+                  f"<strong>{c['ufs_em_que_a_2a_tem_maior_saida']} de {c['total_de_ufs']}</strong>"],
+                 ['a 2ª reprova menos E perde mais que a 1ª',
+                  f"<strong>{c['ufs_com_a_troca_retencao_por_saida']} de {c['total_de_ufs']}</strong>"],
+                 ['a coorte do projeto também aponta a 2ª (2023→2024)',
+                  c['ufs_em_que_a_coorte_do_projeto_concorda']]],'estreita')
+            +'<h3>Os extremos e as regiões</h3>'+extremos+reg
+            +'<h3>Duas explicações candidatas, descartadas</h3>'
+            +f'<p>A <strong>distorção idade-série não explica</strong>: dentro de cada UF, entre '
+             f'escolas, a correlação média é de <strong>'
+             f'{num(dist["media_2a_dentro_da_uf"])}</strong> e o sinal se divide quase meio a meio '
+             f'entre os estados. A <strong>migração para EJA não é história da 2ª série</strong>: '
+             f'responde por {num(ed["fatia_eja_na_saida"]["1a_serie"],1)}% da saída da 1ª e '
+             f'{num(ed["fatia_eja_na_saida"]["2a_serie"],1)}% da 2ª — fatia igual, e a 2ª perde '
+             f'mais no total, não mais para a EJA.</p>'.replace('.',',')
+            +f'<p class="nota">{dist["ressalva"]}. E as duas medidas de série não têm o mesmo '
+             f'denominador: a oficial mede a perda entre quem estava na série, a do projeto entre '
+             f'quem deveria chegar à seguinte — por isso a concordância por UF é fraca mesmo com '
+             f'o agregado nacional concordando.</p>'
+            +f'<div class="grafico">{imagem("etapa_d_mecanismo_series.png")}</div>')
+
+
+def bloco_curvas(ee):
+    """Etapa E: de onde vem o teto — volume, diversidade geográfica ou atributos."""
+    if not ee:return ('<p class="vazio">Execute 21_curva_ablacao.py para gerar esta seção.</p>')
+    g=ee['ganhos'];conj=ee['conjuntos']
+    alg=max((d for d in ee['curva_por_volume'] if d['fracao']==1.0),
+            key=lambda d:d['roc_auc_medio'])['algoritmo']
+    vol=[d for d in ee['curva_por_volume'] if d['algoritmo']==alg]
+    uf=[d for d in ee['curva_por_diversidade'] if d['algoritmo']==alg]
+    t_vol=tabela(['escolas no treino','ROC-AUC','desvio','P@50'],
+        [[milhar(d['escolas']),num(d['roc_auc_medio']),num(d.get('roc_auc_desvio')),
+          num(d['p50_medio'])] for d in vol],'estreita')
+    t_uf=tabela(['estados no treino','escolas médias','ROC-AUC','desvio'],
+        [[d['estados'],milhar(d['escolas_medias']),num(d['roc_auc_medio']),
+          num(d.get('roc_auc_desvio'))] for d in uf],'estreita')
+    algos=sorted({a['algoritmo'] for a in ee['ablacao']})
+    t_abl=tabela(['conjunto de atributos','nº']+algos,
+        [[c['nome'],c['atributos']]
+         +[num(next((a['roc_auc'] for a in ee['ablacao']
+                     if a['conjunto']==c['nome'] and a['algoritmo']==al),None))
+           for al in algos] for c in conj])
+    t_g=tabela(['fonte de ganho','ganho em ROC-AUC'],
+        [['volume de escolas (total)',num(g['volume_total'])],
+         ['volume, só o trecho final',num(g['volume_trecho_final'])],
+         ['diversidade geográfica',num(g['diversidade_geografica'])],
+         ['conjunto de atributos',num(g['conjunto_de_atributos'])]],'estreita')
+    return (f'<p>Esta seção não mede desempenho, mede <strong>de onde vem o limite</strong>. '
+            f'Três hipóteses que até aqui estavam misturadas: falta volume, falta diversidade '
+            f'de redes de ensino, ou falta sinal nos atributos. Os hiperparâmetros são fixos nos '
+            f'três experimentos, escolhidos uma vez, para isolar o efeito do dado.</p>'
+            +f'<h3>Curva por volume de dados ({alg})</h3>'+t_vol
+            +f'<h3>Curva por diversidade geográfica ({alg})</h3>'+t_uf
+            +'<p class="nota">A primeira curva sorteia escolas dentro dos mesmos 20 estados de '
+             'desenvolvimento, então mede volume. A segunda sorteia estados, então mede variedade '
+             'de redes — que é o que o desenho de validação entre estados exige.</p>'
+            +'<h3>Ablação de atributos</h3>'+t_abl
+            +'<p class="nota">Conjuntos cumulativos, ROC-AUC nos sete estados reservados.</p>'
+            +'<h3>Comparando as fontes de ganho</h3>'+t_g
+            +f'<p class="{"destaque-ok" if ee["satura"] else "alerta-box"}">'
+             f'<strong>Veredito:</strong> {ee["veredito"]}.</p>'
+            +f'<div class="grafico">{imagem("etapa_e_curva_ablacao.png")}</div>')
+
+
 def main():
     p=Painel('ETAPA 8 — RELATÓRIO VISUAL',total_etapas=2)
     p.etapa_nova('Lendo resultados')
@@ -387,7 +483,8 @@ def main():
     e10=ler_json('etapa10_nacional.json')
     ea=ler_json('etapa_a_validacao_externa.json');e11=ler_json('etapa11_ampliado.json')
     e12=ler_json('etapa12_trajetoria.json');ec=ler_json('etapa_c_inse.json')
-    e13=ler_json('etapa13_municipal.json')
+    e13=ler_json('etapa13_municipal.json');ed=ler_json('etapa_d_mecanismo.json')
+    ee=ler_json('etapa_e_curva_ablacao.json')
     linhas_ev=ler_csv(DADOS/'evasao_escolas.csv')
     for nome,obj in (('evasao_resumo.json',ev),('etapa6_resumo.json',e6),
                      ('etapa4_resumo.json',e4),('etapa10_nacional.json',e10),
@@ -468,6 +565,8 @@ def main():
                 +(ea.get('limitacoes',[]) if ea else [])
                 +(ec.get('limitacoes',[]) if ec else [])
                 +(e13.get('limitacoes',[]) if e13 else [])
+                +(ed.get('limitacoes',[]) if ed else [])
+                +(ee.get('limitacoes',[]) if ee else [])
                 +(e12.get('limitacoes',[]) if e12 else []))
     vistas=set();unicas=[]
     for x in limitacoes:
@@ -481,6 +580,8 @@ def main():
         trajetoria=bloco_trajetoria(e12,e11,e10),
         periferia=bloco_periferia(ec),
         municipal=bloco_municipal(e13),
+        mecanismo=bloco_mecanismo(ed),
+        curvas=bloco_curvas(ee),
         modelos=bloco_modelos(e6),
         nacional=bloco_nacional(e10),
         abandono=bloco_abandono(e4),
@@ -495,7 +596,7 @@ def main():
 TEMPLATE="""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Radar de Permanência Escolar</title>
+<title>Previsão de evasão no ensino médio com aprendizado de máquina</title>
 <style>
 :root{{--fundo:#fbfaf8;--papel:#fff;--texto:#1c1b19;--suave:#5f5c57;--linha:#e6e2dc;
 --azul:#1f5f8b;--vermelho:#b03a2e;--amarelo:#fff8e6;--amarelo-b:#e0b64a;--verde:#1e7a4d;}}
@@ -553,20 +654,22 @@ footer{{border-top:1px solid var(--linha);margin-top:44px;padding:20px 0 48px;
 color:var(--suave);font-size:.84rem}}
 </style></head><body>
 <div class="capa"><div class="dentro">
-<h1>Radar de Permanência Escolar</h1>
-<p class="sub">Evasão e abandono no Ensino Médio da rede estadual de Rondônia · dados do INEP · gerado em {data}</p>
+<h1>Previsão de evasão no ensino médio com aprendizado de máquina</h1>
+<p class="sub">Validação entre estados, curvas de aprendizado e o teto dos indicadores públicos do INEP · 18.472 escolas, 27 UFs · gerado em {data}</p>
 <div class="cartoes">{cartoes}</div>
 </div></div>
 <main class="dentro">
-<section><h2>O que este número mede, e a validação contra o INEP</h2>{validacao}</section>
-<section><h2>Evasão escolar</h2>{evasao}</section>
-<section><h2>Escolas com maior evasão</h2>{escolas}</section>
-<section><h2>Previsão: o modelo final, com a trajetória da escola</h2>{trajetoria}</section>
-<section><h2>Periferia e centro: o nível socioeconômico</h2>{periferia}</section>
-<section><h2>Transferência entre escolas da mesma cidade</h2>{municipal}</section>
-<section><h2>Previsão de evasão com a base nacional (Etapa 10)</h2>{nacional}</section>
-<section><h2>Previsão de evasão só com Rondônia</h2>{modelos}</section>
-<section><h2>Modelos de abandono (etapas anteriores)</h2>{abandono}</section>
+<section><h2>1 · O alvo: como a evasão é medida e validada</h2>{validacao}</section>
+<section><h2>2 · Os dados: evasão por escola, município e rede</h2>{evasao}</section>
+<section><h2>3 · O modelo: seis algoritmos, 56 atributos, validação entre estados</h2>{trajetoria}</section>
+<section><h2>4 · De onde vem o teto: curvas de aprendizado e ablação</h2>{curvas}</section>
+<section><h2>5 · Diagnóstico I — ruído de rótulo: transferência entre escolas</h2>{municipal}</section>
+<section><h2>6 · Diagnóstico II — confundimento: o nível socioeconômico</h2>{periferia}</section>
+<section><h2>7 · Diagnóstico III — estrutura de subgrupo: qual série perde alunos</h2>{mecanismo}</section>
+<section><h2>8 · Aplicação: a lista de escolas para visita</h2>{escolas}</section>
+<section><h2>Anexo A · Resultado anterior com a base nacional (Etapa 10)</h2>{nacional}</section>
+<section><h2>Anexo B · Previsão só com Rondônia</h2>{modelos}</section>
+<section><h2>Anexo C · Modelos de abandono (etapas iniciais)</h2>{abandono}</section>
 <section><h2>Limitações</h2><ul class="lim">{limitacoes}</ul></section>
 </main>
 <footer class="dentro">

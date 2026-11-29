@@ -1,0 +1,31 @@
+﻿conjunto,atributos,algoritmo,roc_auc,pr_auc,p50,p200
+rendimento,8,GradBoost,0.569,0.2913,0.34,0.32
+rendimento,8,Floresta,0.5685,0.2968,0.4,0.355
+rendimento,8,Logistica,0.572,0.3117,0.36,0.405
+rendimento,8,Arvore,0.5565,0.2818,0.34,0.34
+rendimento,8,KNN,0.548,0.2757,0.2,0.3
+rendimento,8,NaiveBayes,0.5587,0.2997,0.42,0.37
++ distorcao,12,GradBoost,0.5889,0.3119,0.36,0.355
++ distorcao,12,Floresta,0.5866,0.3108,0.46,0.36
++ distorcao,12,Logistica,0.5916,0.3304,0.36,0.395
++ distorcao,12,Arvore,0.5728,0.2925,0.32,0.345
++ distorcao,12,KNN,0.5588,0.2961,0.42,0.34
++ distorcao,12,NaiveBayes,0.5729,0.3097,0.4,0.395
++ porte,17,GradBoost,0.6685,0.4095,0.58,0.54
++ porte,17,Floresta,0.6645,0.3909,0.58,0.495
++ porte,17,Logistica,0.6747,0.4034,0.52,0.53
++ porte,17,Arvore,0.6412,0.3645,0.6,0.51
++ porte,17,KNN,0.6565,0.3818,0.46,0.48
++ porte,17,NaiveBayes,0.6243,0.3608,0.4,0.445
++ infraestrutura,35,GradBoost,0.6738,0.4111,0.62,0.525
++ infraestrutura,35,Floresta,0.6687,0.41,0.68,0.545
++ infraestrutura,35,Logistica,0.6714,0.4092,0.6,0.555
++ infraestrutura,35,Arvore,0.6383,0.3591,0.54,0.465
++ infraestrutura,35,KNN,0.6481,0.3866,0.6,0.56
++ infraestrutura,35,NaiveBayes,0.6158,0.3393,0.32,0.33
++ trajetoria,56,GradBoost,0.6813,0.4252,0.6,0.59
++ trajetoria,56,Floresta,0.6832,0.4342,0.76,0.59
++ trajetoria,56,Logistica,0.6769,0.4178,0.62,0.535
++ trajetoria,56,Arvore,0.6443,0.3796,0.64,0.525
++ trajetoria,56,KNN,0.6645,0.4125,0.64,0.575
++ trajetoria,56,NaiveBayes,0.6212,0.332,0.4,0.355

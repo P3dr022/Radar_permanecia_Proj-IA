@@ -61,6 +61,8 @@ PASSOS=[
      ['INSE_2023_escolas.xlsx'],                         'Etapa C: INSE 2023, periferia e centro'),
     ('municipal',  '18_evasao_municipal.py',       [],   'Etapa 13: agrega por município e mede a transferência'),
     ('trajetoria', '19_trajetoria.py',             [],   'Etapa 12: trajetória de 4 anos, modelo final'),
+    ('mecanismo',  '20_mecanismo_series.py',      [],   'Etapa D: mecanismo da 2a serie nos 27 estados'),
+    ('curvas',     '21_curva_ablacao.py',         [],   'Etapa E: curvas de aprendizado e ablacao'),
     ('relatorio',  '14_relatorio.py',              [],   'Gera o relatório HTML'),
 ]
 
@@ -79,7 +81,11 @@ def preparar_ambiente():
                   f'este é {sys.version.split()[0]}.','vermelho'))
         print('Baixe em https://www.python.org/downloads/ e rode de novo.')
         sys.exit(1)
-    dentro=Path(sys.executable).resolve()==PY_VENV.resolve() if PY_VENV.exists() else False
+    # Comparar o caminho RESOLVIDO do interpretador nao funciona: .venv/bin/python e
+    # um link simbolico para o python do sistema, entao os dois resolvem para o mesmo
+    # arquivo e o script concluiria que ja esta dentro do ambiente, pulando a
+    # instalacao das dependencias. sys.prefix e a forma correta de detectar o venv.
+    dentro=Path(sys.prefix).resolve()==VENV.resolve()
     if dentro:
         return
     if not PY_VENV.exists():
@@ -91,10 +97,15 @@ def preparar_ambiente():
             if os.name!='nt':
                 print('No Debian ou Ubuntu pode faltar o pacote: sudo apt install python3-venv')
             sys.exit(1)
-    if not MARCA.exists():
+    req=ROOT/'requirements.txt'
+    # O marcador expira quando requirements.txt muda: sem isso, declarar uma
+    # dependencia nova nao instala nada para quem ja montou o ambiente.
+    atual=(MARCA.exists() and req.exists()
+           and MARCA.stat().st_mtime>=req.stat().st_mtime)
+    if not atual:
         print('  instalando as bibliotecas de requirements.txt ...')
         r=subprocess.run([str(PY_VENV),'-m','pip','install','-q','--upgrade','pip'])
-        r=subprocess.run([str(PY_VENV),'-m','pip','install','-q','-r',str(ROOT/'requirements.txt')])
+        r=subprocess.run([str(PY_VENV),'-m','pip','install','-q','-r',str(req)])
         if r.returncode:
             print(cor('Falha ao instalar as bibliotecas. Verifique sua conexão e rode de novo.','vermelho'))
             sys.exit(1)
@@ -168,8 +179,8 @@ def menu(tem_zips):
         ('5','Montar a base nacional (~3 min)',['nacional']),
         ('7','Treinar com a base nacional (validação entre estados)',['ev-nac','treino-nac']),
         ('8','Modelo final: trajetória da escola (Etapa 12)',['trajetoria']),
-        ('9','Etapas novas: validação externa, INSE, municipal e trajetória',
-             ['validar-ext','inse','municipal','trajetoria']),
+        ('9','Etapas novas: validação externa, INSE, municipal, trajetória, mecanismo e curvas',
+             ['validar-ext','inse','municipal','trajetoria','mecanismo','curvas']),
         ('6','Só conferir o ambiente',[]),
     ]
     print()
@@ -206,7 +217,7 @@ def main():
              'modelos':['abandono','priorizar','tdi-mod','porte-mod','prever','ev-nac','treino-nac'],
              'nacional-treino':['ev-nac','treino-nac'],
              'final':['trajetoria'],
-             'novas':['validar-ext','inse','municipal','trajetoria'],
+             'novas':['validar-ext','inse','municipal','trajetoria','mecanismo','curvas'],
              'checar':[]}
     if len(sys.argv)>1:
         pedido=sys.argv[1].lower()

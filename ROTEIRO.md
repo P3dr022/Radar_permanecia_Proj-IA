@@ -599,6 +599,183 @@ quantificada).
 
 ---
 
+## Etapa D — o mecanismo da 2ª série, comparado nos 27 estados
+
+**Script:** `20_mecanismo_series.py` · **Executada em 2026-11-29, roda em 1s**
+
+**Pergunta:** dá para definir os *motivos* da evasão? Exemplo: o 2º ano.
+
+### A distinção que organiza a etapa
+
+| | Os dados respondem? |
+|---|---|
+| **Mecanismo** — para onde os alunos vão | **Sim.** Os quatro destinos do INEP somam 100%: é contabilidade fechada, não amostra |
+| **Explicação** — candidatas testáveis, como a distorção idade-série | **Sim, para descartar** |
+| **Motivo** — por que o aluno saiu | **Não.** O Censo não tem campo de motivo e os microdados individuais foram suprimidos em 2022 |
+
+Nada nesta etapa é motivo.
+
+### O achado: a 2ª série troca retenção por saída
+
+Médias das 27 UFs, rede pública, oficial do INEP 2021/2022:
+
+| Destino | 1ª série | 2ª série | 3ª série |
+|---|---:|---:|---:|
+| promoção | 80,8% | **76,3%** | 88,9% |
+| repetência | 7,2% | **5,9%** | 3,6% |
+| evasão | 9,4% | **14,1%** | 6,5% |
+| migração EJA | 2,5% | **3,7%** | 1,0% |
+
+**A 2ª série reprova MENOS que a 1ª e ainda assim perde muito mais aluno.** Na 1ª a escola
+segura o aluno em dificuldade reprovando-o; na 2ª a reprovação cai e a saída salta. Como os
+quatro destinos somam 100%, é uma troca aritmética, não coincidência de dois indicadores.
+
+| O padrão aparece em quantos estados | |
+|---|---:|
+| a 2ª série é a de maior saída | **27 de 27** |
+| a 2ª reprova menos **E** perde mais que a 1ª | **25 de 27** |
+| a coorte do projeto também aponta a 2ª (2023→2024) | 13 de 27 |
+
+Só RN e BA quebram a troca. A saída da 2ª série vai de **8,8% no Paraná a 24,2% no Pará**.
+
+| Região | UFs | saída 1ª | saída 2ª | saída 3ª | com a troca |
+|---|---:|---:|---:|---:|---:|
+| Norte | 7 | 13,6% | **19,4%** | 9,1% | 7 de 7 |
+| Nordeste | 9 | 11,3% | 18,2% | 6,7% | 7 de 9 |
+| Centro-Oeste | 4 | 13,3% | 17,8% | 7,7% | 4 de 4 |
+| Sudeste | 4 | 11,0% | 16,4% | 5,1% | 4 de 4 |
+| Sul | 3 | 9,7% | 14,5% | 9,0% | 3 de 3 |
+
+### A concordância fraca por UF, e por que não invalida nada
+
+A coorte do projeto aponta a 2ª série em apenas **13 de 27** UFs, contra 27 de 27 na fonte
+oficial. **As duas medidas não têm o mesmo denominador:** a oficial mede a perda entre quem
+*estava* na série; a do projeto, entre quem *deveria chegar* à série seguinte — aprovado da
+anterior mais repetente da própria. Somem-se anos diferentes (2021/2022 contra 2023→2024). No
+agregado nacional as duas concordam (4,26% contra 4,80%); por UF, não. Nenhuma deve ser
+apresentada como confirmação da outra nesse nível.
+
+### Duas explicações candidatas, descartadas
+
+**A distorção idade-série não explica.** Correlação dentro de cada UF, entre escolas:
+
+| | Média | Mínimo | Máximo | UFs com o sinal esperado |
+|---|---:|---:|---:|---:|
+| distorção 1ª × evasão 1ª→2ª | −0,0050 | −0,3519 | +0,2514 | 15 de 27 |
+| distorção 2ª × evasão 2ª→3ª | −0,0161 | −0,2998 | +0,2690 | 14 de 27 |
+
+Cara ou coroa. **Ressalva ecológica:** é correlação entre escolas, não entre alunos. No nível do
+aluno o efeito pode existir e a agregação escondê-lo; dizer que a idade não importa seria a
+mesma falácia, ao contrário.
+
+**A migração para EJA não é história da 2ª série.** Da saída total, a EJA responde por 20,8% na
+1ª e 20,3% na 2ª — fatia praticamente igual. "Vão trabalhar e migram para a EJA no 2º ano" não
+se sustenta como explicação distintiva: a 2ª perde mais no total, não mais *para a EJA*.
+
+### O que isto vale
+
+Vale como **direcionamento de pesquisa**. Quem for responder motivo — questionário, entrevista,
+busca ativa — agora sabe que o lugar é a 2ª série, em 27 de 27 estados, e que a pergunta certa
+não é "por que o aluno é reprovado" mas **"por que ele não é nem reprovado nem promovido, e
+simplesmente sai"**. A lista de 50 escolas da Etapa 12, com 78% de acerto, serve para escolher
+onde ir.
+
+A leitura de que a 2ª série é "o meio do caminho, sem linha de chegada à vista e sem o colchão
+da retenção" é **interpretação, não resultado**.
+
+### Saídas
+
+`dados/mecanismo_series_uf.csv` (27 UFs) · `resultados/etapa_d_mecanismo.json` ·
+`graficos/etapa_d_mecanismo_series.png`
+
+---
+
+## Etapa E — curvas de aprendizado e ablação: falta dado ou falta sinal?
+
+**Script:** `21_curva_ablacao.py` · **Executada em 2026-11-29, roda em ~6min**
+
+**Pergunta:** o teto vem de falta de volume, de falta de diversidade de redes, ou de falta de
+sinal nos atributos? Até aqui as três hipóteses estavam misturadas.
+
+**Método:** hiperparâmetros **fixos** nos três experimentos, escolhidos uma vez, para isolar o
+efeito do dado da configuração. Cinco sorteios por ponto. Avaliação sempre nos mesmos sete
+estados reservados.
+
+### Curva por volume (Floresta, escolas sorteadas dentro dos mesmos 20 estados)
+
+| Escolas | ROC-AUC | Desvio | P@50 |
+|---:|---:|---:|---:|
+| 729 | 0,6420 | 0,0089 | 0,5840 |
+| 1.459 | 0,6634 | 0,0066 | 0,6840 |
+| 2.919 | 0,6657 | 0,0067 | 0,6960 |
+| 5.109 | 0,6745 | 0,0038 | 0,7440 |
+| 7.299 | 0,6804 | 0,0043 | 0,7520 |
+| 10.949 | 0,6813 | 0,0023 | 0,7600 |
+| **14.599** | **0,6831** | — | 0,7600 |
+
+**Dobrar o treino de 7.299 para 14.599 escolas rendeu +0,0027.** Saturada.
+
+### Curva por diversidade geográfica
+
+| Estados | Escolas médias | ROC-AUC | Desvio | P@50 |
+|---:|---:|---:|---:|---:|
+| 3 | 2.776 | 0,6452 | 0,0131 | 0,6120 |
+| 5 | 3.870 | 0,6721 | 0,0058 | 0,6320 |
+| 8 | 5.527 | 0,6649 | 0,0088 | 0,6600 |
+| 12 | 8.621 | 0,6777 | 0,0032 | 0,6880 |
+| 16 | 10.479 | 0,6794 | 0,0017 | 0,7520 |
+| **20** | **14.599** | **0,6839** | — | **0,7800** |
+
+O P@50 sobe muito mais que o ROC-AUC com a diversidade: de 0,6120 com 3 estados para 0,7800 com
+20. **Variedade de redes melhora sobretudo o topo da lista**, que é o que o uso exige.
+
+### Ablação cumulativa
+
+| Conjunto | Nº | GradBoost | Floresta | Logística | Árvore | KNN | Naive Bayes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| rendimento | 8 | 0,5690 | 0,5685 | 0,5720 | 0,5565 | 0,5480 | 0,5587 |
+| + distorção | 12 | 0,5889 | 0,5866 | 0,5916 | 0,5728 | 0,5588 | 0,5729 |
+| **+ porte** | 17 | 0,6685 | 0,6645 | **0,6747** | 0,6412 | 0,6565 | 0,6243 |
+| + infraestrutura | 35 | 0,6738 | 0,6687 | 0,6714 | 0,6383 | 0,6481 | 0,6158 |
+| + trajetória | 56 | 0,6813 | **0,6832** | 0,6769 | 0,6443 | 0,6645 | 0,6212 |
+
+Ganhos do melhor de cada conjunto: distorção **+0,0196**, porte **+0,0831**, infraestrutura
+**−0,0009**, trajetória **+0,0094**.
+
+### Veredito
+
+| Fonte de ganho | Medida | Ganho em ROC-AUC |
+|---|---|---:|
+| volume de escolas (total) | 729 → 14.599 | +0,0411 |
+| **volume, trecho final** | 7.299 → 14.599 | **+0,0027** |
+| diversidade geográfica | 3 → 20 estados | +0,0387 |
+| **conjunto de atributos** | rendimento → tudo | **+0,1112** |
+
+**O teto é informacional, não amostral.** Isso converte o resultado do projeto de "não
+conseguimos chegar a 0,70" em **"com estes indicadores não se chega"** — afirmação mais forte,
+e sustentada por experimento em vez de impressão.
+
+### Dois achados que corrigem leituras anteriores
+
+**O porte é o grupo mais importante, com folga (+0,0831)** — mais que todos os grupos que vêm
+depois dele somados. Isso corrige a conclusão da Etapa 4, que registrou que "o porte não
+melhorou a previsão": aquilo valia para o alvo de *aumento do abandono* e sob seleção por F1.
+Para o alvo de evasão e sob métricas de ordenação, matrícula, alunos por turma, alunos por
+docente e proporção em tempo integral são o que mais pesa — coerente com `prop_integral` ser o
+atributo de maior peso do modelo final.
+
+**Os 18 atributos de infraestrutura não contribuem nada (−0,0009).** Metade dos atributos de
+base é ruído para este alvo. Isso explica por que o INSE também falhou: o que falta não é
+descrever melhor o prédio nem o entorno socioeconômico, e sim o **fluxo de alunos**, que é o que
+porte e trajetória medem.
+
+### Saídas
+
+`resultados/etapa_e_curva_ablacao.json` · `resultados/etapa_e_ablacao.csv` ·
+`resultados/etapa_e_curvas.csv` · `graficos/etapa_e_curva_ablacao.png`
+
+---
+
 ## Etapa 14 — consolidação
 
 - Atualizar `14_relatorio.py` para mostrar **P@50 e P@200 ao lado da prevalência**, que é a
