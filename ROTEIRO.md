@@ -599,6 +599,97 @@ quantificada).
 
 ---
 
+## Etapa D — o mecanismo da 2ª série, comparado nos 27 estados
+
+**Script:** `20_mecanismo_series.py` · **Executada em 2026-11-29, roda em 1s**
+
+**Pergunta:** dá para definir os *motivos* da evasão? Exemplo: o 2º ano.
+
+### A distinção que organiza a etapa
+
+| | Os dados respondem? |
+|---|---|
+| **Mecanismo** — para onde os alunos vão | **Sim.** Os quatro destinos do INEP somam 100%: é contabilidade fechada, não amostra |
+| **Explicação** — candidatas testáveis, como a distorção idade-série | **Sim, para descartar** |
+| **Motivo** — por que o aluno saiu | **Não.** O Censo não tem campo de motivo e os microdados individuais foram suprimidos em 2022 |
+
+Nada nesta etapa é motivo.
+
+### O achado: a 2ª série troca retenção por saída
+
+Médias das 27 UFs, rede pública, oficial do INEP 2021/2022:
+
+| Destino | 1ª série | 2ª série | 3ª série |
+|---|---:|---:|---:|
+| promoção | 80,8% | **76,3%** | 88,9% |
+| repetência | 7,2% | **5,9%** | 3,6% |
+| evasão | 9,4% | **14,1%** | 6,5% |
+| migração EJA | 2,5% | **3,7%** | 1,0% |
+
+**A 2ª série reprova MENOS que a 1ª e ainda assim perde muito mais aluno.** Na 1ª a escola
+segura o aluno em dificuldade reprovando-o; na 2ª a reprovação cai e a saída salta. Como os
+quatro destinos somam 100%, é uma troca aritmética, não coincidência de dois indicadores.
+
+| O padrão aparece em quantos estados | |
+|---|---:|
+| a 2ª série é a de maior saída | **27 de 27** |
+| a 2ª reprova menos **E** perde mais que a 1ª | **25 de 27** |
+| a coorte do projeto também aponta a 2ª (2023→2024) | 13 de 27 |
+
+Só RN e BA quebram a troca. A saída da 2ª série vai de **8,8% no Paraná a 24,2% no Pará**.
+
+| Região | UFs | saída 1ª | saída 2ª | saída 3ª | com a troca |
+|---|---:|---:|---:|---:|---:|
+| Norte | 7 | 13,6% | **19,4%** | 9,1% | 7 de 7 |
+| Nordeste | 9 | 11,3% | 18,2% | 6,7% | 7 de 9 |
+| Centro-Oeste | 4 | 13,3% | 17,8% | 7,7% | 4 de 4 |
+| Sudeste | 4 | 11,0% | 16,4% | 5,1% | 4 de 4 |
+| Sul | 3 | 9,7% | 14,5% | 9,0% | 3 de 3 |
+
+### A concordância fraca por UF, e por que não invalida nada
+
+A coorte do projeto aponta a 2ª série em apenas **13 de 27** UFs, contra 27 de 27 na fonte
+oficial. **As duas medidas não têm o mesmo denominador:** a oficial mede a perda entre quem
+*estava* na série; a do projeto, entre quem *deveria chegar* à série seguinte — aprovado da
+anterior mais repetente da própria. Somem-se anos diferentes (2021/2022 contra 2023→2024). No
+agregado nacional as duas concordam (4,26% contra 4,80%); por UF, não. Nenhuma deve ser
+apresentada como confirmação da outra nesse nível.
+
+### Duas explicações candidatas, descartadas
+
+**A distorção idade-série não explica.** Correlação dentro de cada UF, entre escolas:
+
+| | Média | Mínimo | Máximo | UFs com o sinal esperado |
+|---|---:|---:|---:|---:|
+| distorção 1ª × evasão 1ª→2ª | −0,0050 | −0,3519 | +0,2514 | 15 de 27 |
+| distorção 2ª × evasão 2ª→3ª | −0,0161 | −0,2998 | +0,2690 | 14 de 27 |
+
+Cara ou coroa. **Ressalva ecológica:** é correlação entre escolas, não entre alunos. No nível do
+aluno o efeito pode existir e a agregação escondê-lo; dizer que a idade não importa seria a
+mesma falácia, ao contrário.
+
+**A migração para EJA não é história da 2ª série.** Da saída total, a EJA responde por 20,8% na
+1ª e 20,3% na 2ª — fatia praticamente igual. "Vão trabalhar e migram para a EJA no 2º ano" não
+se sustenta como explicação distintiva: a 2ª perde mais no total, não mais *para a EJA*.
+
+### O que isto vale
+
+Vale como **direcionamento de pesquisa**. Quem for responder motivo — questionário, entrevista,
+busca ativa — agora sabe que o lugar é a 2ª série, em 27 de 27 estados, e que a pergunta certa
+não é "por que o aluno é reprovado" mas **"por que ele não é nem reprovado nem promovido, e
+simplesmente sai"**. A lista de 50 escolas da Etapa 12, com 78% de acerto, serve para escolher
+onde ir.
+
+A leitura de que a 2ª série é "o meio do caminho, sem linha de chegada à vista e sem o colchão
+da retenção" é **interpretação, não resultado**.
+
+### Saídas
+
+`dados/mecanismo_series_uf.csv` (27 UFs) · `resultados/etapa_d_mecanismo.json` ·
+`graficos/etapa_d_mecanismo_series.png`
+
+---
+
 ## Etapa 14 — consolidação
 
 - Atualizar `14_relatorio.py` para mostrar **P@50 e P@200 ao lado da prevalência**, que é a

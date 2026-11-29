@@ -61,6 +61,7 @@ PASSOS=[
      ['INSE_2023_escolas.xlsx'],                         'Etapa C: INSE 2023, periferia e centro'),
     ('municipal',  '18_evasao_municipal.py',       [],   'Etapa 13: agrega por município e mede a transferência'),
     ('trajetoria', '19_trajetoria.py',             [],   'Etapa 12: trajetória de 4 anos, modelo final'),
+    ('mecanismo',  '20_mecanismo_series.py',      [],   'Etapa D: mecanismo da 2a serie nos 27 estados'),
     ('relatorio',  '14_relatorio.py',              [],   'Gera o relatório HTML'),
 ]
 
@@ -168,8 +169,8 @@ def menu(tem_zips):
         ('5','Montar a base nacional (~3 min)',['nacional']),
         ('7','Treinar com a base nacional (validação entre estados)',['ev-nac','treino-nac']),
         ('8','Modelo final: trajetória da escola (Etapa 12)',['trajetoria']),
-        ('9','Etapas novas: validação externa, INSE, municipal e trajetória',
-             ['validar-ext','inse','municipal','trajetoria']),
+        ('9','Etapas novas: validação externa, INSE, municipal, trajetória e mecanismo',
+             ['validar-ext','inse','municipal','trajetoria','mecanismo']),
         ('6','Só conferir o ambiente',[]),
     ]
     print()
@@ -206,7 +207,7 @@ def main():
              'modelos':['abandono','priorizar','tdi-mod','porte-mod','prever','ev-nac','treino-nac'],
              'nacional-treino':['ev-nac','treino-nac'],
              'final':['trajetoria'],
-             'novas':['validar-ext','inse','municipal','trajetoria'],
+             'novas':['validar-ext','inse','municipal','trajetoria','mecanismo'],
              'checar':[]}
     if len(sys.argv)>1:
         pedido=sys.argv[1].lower()

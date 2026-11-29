@@ -171,6 +171,31 @@ Para a previsão, porém, limpar o rótulo **não ajudou**: com 5.529 município
 - A **calibração isotônica não ajudou**: ROC-AUC de 0,6826 contra 0,6839, e P@50 caindo de 0,78 para 0,74.
 - O ROC-AUC de 0,70 **não foi alcançado** (0,6839), nem o P@200 de 0,65 (0,5750), nem o PR-AUC de 0,48 (0,4336).
 
+### Etapa D — o mecanismo da 2ª série, nos 27 estados
+
+`20_mecanismo_series.py`. A Etapa A mostrou que a 2ª série concentra a perda; esta etapa pergunta o que isso significa, estado por estado, separando três coisas que é fácil confundir: **mecanismo** (para onde os alunos vão, que os dados respondem), **explicação** (candidatas testáveis) e **motivo** (por que o aluno saiu, que **nenhum dado do INEP responde**).
+
+**O achado.** Médias das 27 UFs, rede pública, 2021/2022, com os quatro destinos somando 100%:
+
+| Destino | 1ª série | 2ª série | 3ª série |
+|---|---:|---:|---:|
+| promoção | 80,8% | **76,3%** | 88,9% |
+| repetência | 7,2% | **5,9%** | 3,6% |
+| evasão | 9,4% | **14,1%** | 6,5% |
+| migração EJA | 2,5% | **3,7%** | 1,0% |
+
+**A 2ª série reprova MENOS que a 1ª e ainda assim perde muito mais aluno.** Na 1ª série a escola segura o aluno em dificuldade reprovando-o; na 2ª a reprovação cai e a saída salta. Como os destinos somam 100%, é uma troca aritmética de retenção por saída, não coincidência de dois indicadores.
+
+- A 2ª série é a de maior saída em **27 de 27** estados.
+- A troca — reprova menos **e** perde mais que a 1ª — aparece em **25 de 27**; só RN e BA escapam.
+- A saída da 2ª série vai de **8,8% no Paraná a 24,2% no Pará**. Por região: Norte 19,4%, Nordeste 18,2%, Centro-Oeste 17,8%, Sudeste 16,4%, Sul 14,5%.
+
+**Duas explicações candidatas, descartadas.** A distorção idade-série não explica: dentro de cada UF, entre escolas, a correlação média é de −0,0161 e o sinal se divide 14 a 13 entre os estados. A migração para EJA não é história da 2ª série: ela responde por 20,8% da saída da 1ª e 20,3% da 2ª — fatia igual, e a 2ª simplesmente perde mais no total.
+
+**Ressalvas que importam.** Todas as correlações são entre escolas ou entre estados, **nunca entre alunos**: se a distorção não aparece no nível da escola, isso não autoriza dizer que a idade não importa para o aluno, porque a agregação pode esconder o efeito. E a coorte do projeto aponta a 2ª série em só 13 de 27 UFs, contra 27 de 27 na fonte oficial — as duas medidas **não têm o mesmo denominador** (a oficial mede a perda entre quem *estava* na série; a do projeto, entre quem *deveria chegar* à seguinte), e os anos são diferentes.
+
+**O que isso vale:** direcionamento. Quem for responder motivo — questionário, entrevista, busca ativa — agora sabe que o lugar é a 2ª série, em todos os estados, e que a pergunta certa não é "por que o aluno é reprovado" mas **"por que ele não é nem reprovado nem promovido, e simplesmente sai"**.
+
 ## Começar rápido
 
 Quem só quer rodar deve seguir o [COMECE_AQUI.md](COMECE_AQUI.md):
@@ -274,6 +299,7 @@ O servidor do INEP não envia o certificado intermediário da cadeia TLS, o que 
 | `17_inse_periferia.py` | Etapa C: integra o INSE 2023 e testa periferia contra centro |
 | `18_evasao_municipal.py` | Etapa 13: agrega por município e mede a transferência interna |
 | `19_trajetoria.py` | Etapa 12: acrescenta a trajetória de 2021 a 2023 e treina o modelo final |
+| `20_mecanismo_series.py` | Etapa D: o mecanismo da 2ª série comparado nos 27 estados |
 | `ROTEIRO.md` | Documento de trabalho: metas, etapas, resultados e vereditos de cada uma |
 | `painel.py` | Painel de acompanhamento no terminal usado pelos scripts |
 | `executar.py` | Ponto de entrada único: monta o ambiente, mostra o menu e roda os passos |
