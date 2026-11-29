@@ -208,14 +208,192 @@ def bloco_escolas(linhas_ev):
              'se cancelam; o ranking por escola sofre.</div>')
 
 
+def bloco_validacao(ea):
+    """Etapa A: a validação externa e a separação da migração para EJA."""
+    if not ea:return ('<p class="vazio">Execute 16_validar_externo.py para gerar esta seção.</p>')
+    v=ea['validacao_2021_2022_RO'];eja=ea['achado_eja'];ser=ea['achado_series']
+    faixa=v['faixa_estimada_pelo_projeto']
+    dentro=v['dentro_da_faixa']
+    of=ea['taxas_oficiais_em']
+    ro=next((d for d in of if 'Rond' in d['unidade']),None)
+    tab_serie=''
+    if ro:
+        tab_serie=tabela(['indicador oficial (RO, ensino médio)','total','1ª série','2ª série','3ª série'],
+            [[rot]+[f'{ro[chave][s]:.1f}%'.replace('.',',') if ro[chave].get(s) is not None else '—'
+                    for s in ('total','1a','2a','3a')]
+             for rot,chave in [('promoção','promocao'),('repetência','repetencia'),
+                               ('evasão','evasao'),('migração para EJA','migracao_eja')]])
+    cp=ser['coorte_do_projeto']
+    tab_proj=tabela(['transição na coorte do projeto','evasão'],
+        [['1ª → 2ª série',pct(cp['evasao_1a_para_2a'],2)],
+         ['2ª → 3ª série',pct(cp['evasao_2a_para_3a'],2)]],'estreita')
+    return (f'<p>O INEP publica taxa de evasão nos Indicadores de Fluxo Escolar, e separa quatro '
+            f'destinos que somam 100%: promoção, repetência, evasão e <strong>migração para '
+            f'EJA</strong>. O cálculo deste projeto não tem a categoria EJA, então conta como '
+            f'evadido quem saiu do ensino médio regular para a educação de jovens e adultos.</p>'
+            +f'<p class="{"destaque-ok" if dentro else "alerta-box"}">A faixa estimada pelo '
+             f'projeto para Rondônia em 2021→2022 é de <strong>{faixa[0]:.1f}% a {faixa[1]:.1f}%'
+             f'</strong>. O comparável oficial do INEP é de <strong>{v["comparavel_oficial"]:.1f}%'
+             f'</strong>, que <strong>{"cai dentro" if dentro else "fica fora"}</strong> da faixa. '
+             f'É a primeira validação externa do projeto.</p>'.replace('.',',')
+            +f'<p class="nota">O comparável soma evasão ({v["componente_evasao"]:.1f}%) e migração '
+             f'para EJA ({v["componente_migracao_eja"]:.1f}%), ponderadas pela matrícula de 1ª e 2ª '
+             f'série, porque a coorte do projeto exclui a 3ª série. Logo, o que o projeto mede é '
+             f'<strong>saída do ensino médio regular</strong>, não evasão isolada: '
+             f'<strong>{pct(eja["fatia_da_saida_que_e_eja_em_RO"])}</strong> dessa saída em '
+             f'Rondônia é migração para EJA, de alunos que continuam estudando.</p>'
+             .replace('.',',')
+            +'<h3>Qual série concentra a perda</h3>'+tab_serie
+            +f'<p class="nota">A <strong>2ª série é o gargalo</strong>, não a 1ª. A coorte do '
+             f'projeto, decomposta para {cp["transicao"].replace("->","→")}, concorda com o padrão '
+             f'oficial.</p>'
+            +tab_proj
+            +'<p class="nota">As taxas oficiais vão até 2021/2022 e não existem por escola, só '
+             'por Brasil, região, UF e município. A transição 2023→2024, que é o número principal '
+             'do projeto, não tem contraparte oficial publicada.</p>'
+            +f'<div class="grafico">{imagem("etapa_a_validacao_externa.png")}</div>')
+
+
+def bloco_trajetoria(e12,e11,e10):
+    """Etapa 12: o melhor modelo do projeto, com cada métrica ao lado da referência."""
+    if not e12:return ('<p class="vazio">Execute 19_trajetoria.py para gerar esta seção.</p>')
+    prev=0.251
+    if e10 and e10.get('resultados'):
+        r0=e10['resultados'][0]
+        prev=float(r0['positivos_reais'])/float(r0['n'])
+    metas=e12['metas_do_roteiro']
+    linhas=[]
+    for r in sorted(e12['resultados'],key=lambda r:-float(r['roc_auc'])):
+        g=e12.get('comparacao_com_etapa11',{}).get(r['algoritmo'],{})
+        ganho=g.get('ganho')
+        linhas.append({'classe':'','celulas':[
+            r['algoritmo'],num(r['pr_auc']),num(r['roc_auc']),
+            num(r['precisao_top50']),num(r['precisao_top200']),
+            f"{num(ganho,4)}" if ganho is not None else '—']})
+    tab=tabela(['algoritmo','PR-AUC','ROC-AUC','P@50','P@200','ganho sobre a Etapa 11'],linhas)
+    tab_metas=tabela(['métrica','referência a superar','obtido','atinge a meta?'],
+        [[k.replace('precisao_top','P@').replace('roc_auc','ROC-AUC').replace('pr_auc','PR-AUC'),
+          num(v),num(metas['valores'][k]),
+          f"<strong>{'sim' if metas['atingidas'][k] else 'não'}</strong>"]
+         for k,v in metas['alvos'].items()])
+    comp={c['algoritmo']:c for c in e12.get('comparacoes_com_intervalo',[])}
+    melhor=max(e12['resultados'],key=lambda r:float(r['roc_auc']))
+    c=comp.get(melhor['algoritmo'],{})
+    ic=c.get('ic95_delta_f1_vs_trivial')
+    bons=[x for x in comp.values() if x['ic95_delta_f1_vs_trivial'][0]>0]
+    imp=e12.get('importancia_dos_atributos',[])
+    tab_imp=tabela(['atributo de maior peso','peso','origem'],
+        [[d['atributo'],num(d['peso'],5),d['origem']] for d in imp[:8]],'estreita') if imp else ''
+    cal=e12.get('calibracao',{})
+    return (f'<p>A base tem cinco anos por escola e as etapas anteriores liam apenas o ano-base. '
+            f'Esta etapa acrescenta <strong>{e12["atributos"]["trajetoria"]} atributos de '
+            f'trajetória</strong> aos {e12["atributos"]["base"]} de base: para cada indicador, a '
+            f'variação do último ano, a tendência e a volatilidade entre 2021 e 2023. A janela '
+            f'para em 2023 porque o alvo é a transição 2023→2024.</p>'
+            +f'<p class="nota">A prevalência do alvo é de <strong>{pct(prev)}</strong>: uma lista '
+             f'escolhida ao acaso acertaria essa fração. É a referência de toda a tabela abaixo.</p>'
+            +tab
+            +f'<p class="destaque-ok">Nas <strong>50 escolas de maior escore</strong>, '
+             f'{pct(melhor["precisao_top50"])} estão de fato no quartil crítico, contra '
+             f'{pct(prev)} de uma lista ao acaso — <strong>'
+             f'{float(melhor["precisao_top50"])/prev:.1f} vezes</strong> a taxa base. É o número '
+             f'que importa para entregar uma lista de visita.</p>'.replace('.',',')
+            +f'<p>Os <strong>{len(bons)} de {len(comp)} modelos</strong> superam o chute trivial '
+             f'com intervalo de confiança acima de zero. A margem do '
+             f'{melhor["algoritmo"]} é de {num(c.get("delta_f1_vs_trivial"))} '
+             f'<span class="ic">IC95 [{num(ic[0])}; {num(ic[1])}]</span>.</p>' if ic else ''
+            +'<h3>As metas do roteiro</h3>'+tab_metas
+            +(f'<h3>O que de fato pesou</h3>{tab_imp}'
+              f'<p class="nota">O que a trajetória mede é a escola <strong>encolhendo ou '
+              f'crescendo</strong> (tendência e variação da matrícula) e <strong>o quanto ela '
+              f'oscila</strong> (volatilidade da reprovação e da distorção).</p>' if imp else '')
+            +(f'<p class="nota">A calibração isotônica foi testada no modelo vencedor e '
+              f'<strong>não ajudou</strong>: ROC-AUC de {num(cal["metricas"]["roc_auc"])} contra '
+              f'{num(melhor["roc_auc"])} sem calibração.</p>' if cal else '')
+            +f'<div class="grafico">{imagem("etapa12_trajetoria.png")}</div>')
+
+
+def bloco_periferia(ec):
+    """Etapa C: o nível socioeconômico, e por que o gradiente aparente é falso."""
+    if not ec:return ('<p class="vazio">Execute 17_inse_periferia.py para gerar esta seção.</p>')
+    cob=ec['cobertura'];conf=ec['confundimento_por_estado']
+    q=ec['evasao_por_quartil_inse'];area=ec['evasao_por_area']
+    tab_q=tabela(['quartil de INSE','escolas','evasão agregada','mediana por escola'],
+        [[f'Q{d["quartil"]}'+(' (menor INSE)' if d['quartil']==1 else
+                              ' (maior INSE)' if d['quartil']==4 else ''),
+          d['escolas'],pct(d['taxa_agregada'],2),pct(d['mediana'],2)] for d in q])
+    tab_area=tabela(['área','escolas','evasão agregada','INSE médio'],
+        [[d['area'],d['escolas'],pct(d['taxa_agregada'],2),num(d['inse_medio'],3)] for d in area],
+        'estreita')
+    sin=ec['sinal_para_o_modelo']
+    tab_sin=tabela(['quartil de INSE','prevalência do alvo'],
+        [[f'Q{d["quartil"]}',pct(d['prevalencia_alvo'])] for d in sin['por_quartil']],'estreita')
+    return (f'<p>O INEP publica o <strong>Indicador de Nível Socioeconômico (INSE)</strong> por '
+            f'escola, construído de itens sobre escolaridade dos pais, bens do domicílio e '
+            f'infraestrutura da casa do aluno. A edição 2023 coincide com o ano-base do modelo e '
+            f'cobre <strong>{pct(cob["proporcao"])}</strong> das escolas com evasão medida '
+            f'({cob["casadas_com_inse"]:,} de {cob["escolas_com_evasao"]:,}).</p>'.replace(',','.')
+            +tab_q
+            +f'<p class="alerta-box">Lido de fora, isso diria que escola pobre evade duas vezes '
+             f'mais. <strong>É falso.</strong> O gradiente é <strong>composição por estado</strong>: '
+             f'o INSE é quase um rótulo de UF, e as UFs diferem enormemente em evasão por política '
+             f'de rede. Dentro do mesmo estado a correlação média é de apenas '
+             f'<strong>{num(conf["spearman_dentro_da_uf_media"])}</strong>, variando de '
+             f'{num(conf["spearman_dentro_da_uf_minimo"])} a '
+             f'{num(conf["spearman_dentro_da_uf_maximo"])}, e só '
+             f'{conf["ufs_com_sinal_negativo"]} UFs têm o sinal esperado.</p>'
+            +'<h3>Capital ou interior</h3>'+tab_area
+            +'<p class="nota">O <strong>interior evade mais que a capital</strong>, com INSE '
+             'praticamente igual — o contrário da intuição. E capital contra interior não é centro '
+             'contra periferia dentro da cidade: delimitar periferia geográfica exigiria a '
+             'coordenada da escola cruzada com setor censitário do IBGE.</p>'
+            +'<h3>Serve para prever?</h3>'+tab_sin
+            +f'<p class="nota">{sin["diagnostico"]}</p>'
+            +f'<div class="grafico">{imagem("etapa_c_inse_periferia.png")}</div>')
+
+
+def bloco_municipal(e13):
+    """Etapa 13: quanto da evasão era transferência entre escolas da mesma cidade."""
+    if not e13:return ('<p class="vazio">Execute 18_evasao_municipal.py para gerar esta seção.</p>')
+    c=e13['cancelamento_intramunicipal'];a=e13['amostra']
+    tab=tabela(['perda de alunos','total','leitura'],
+        [['somando só escolas que perderam',milhar(c['perda_bruta_escolas']),
+          'o que o nível da escola chama de evasão'],
+         ['somando só municípios que perderam',milhar(c['perda_liquida_municipios']),
+          'o que sobra depois do cancelamento'],
+         ['<strong>cancelado pela agregação</strong>',f'<strong>{milhar(c["cancelado"])}</strong>',
+          f'<strong>{pct(c["proporcao_cancelada"])} era transferência interna</strong>']])
+    melhor=max(e13['resultados'],key=lambda r:float(r['roc_auc']))
+    return (f'<p>Somar a coorte esperada e a observada de todas as escolas do município antes de '
+            f'dividir faz a transferência interna se cancelar: a escola que perdeu tem observado '
+            f'abaixo do esperado, a que recebeu tem acima, e na soma os dois se anulam.</p>'
+            +tab
+            +f'<p class="destaque-ok">Quase um terço do que o nível da escola chama de evasão é '
+             f'<strong>transferência dentro da própria cidade</strong>. A taxa nacional não muda '
+             f'({pct(c["taxa_nacional"],2)}), porque as somas são as mesmas; o que muda é o '
+             f'<strong>rótulo de cada unidade</strong>, e é o rótulo que o modelo aprende.</p>'
+            +f'<p class="nota">Com {a["municipios"]:,} municípios no lugar de 18.472 escolas, o '
+             f'melhor ROC-AUC foi de {num(melhor["roc_auc"])}, abaixo do obtido no nível da '
+             f'escola: limpar o rótulo melhorou a <strong>medição</strong>, não a previsão. '
+             f'A pergunta também muda, de "qual escola visitar" para "qual rede municipal '
+             f'priorizar".</p>'.replace(',','.')
+            +f'<div class="grafico">{imagem("etapa13_municipal.png")}</div>')
+
+
 def main():
     p=Painel('ETAPA 8 — RELATÓRIO VISUAL',total_etapas=2)
     p.etapa_nova('Lendo resultados')
     ev=ler_json('evasao_resumo.json');e6=ler_json('etapa6_resumo.json');e4=ler_json('etapa4_resumo.json')
     e10=ler_json('etapa10_nacional.json')
+    ea=ler_json('etapa_a_validacao_externa.json');e11=ler_json('etapa11_ampliado.json')
+    e12=ler_json('etapa12_trajetoria.json');ec=ler_json('etapa_c_inse.json')
+    e13=ler_json('etapa13_municipal.json')
     linhas_ev=ler_csv(DADOS/'evasao_escolas.csv')
     for nome,obj in (('evasao_resumo.json',ev),('etapa6_resumo.json',e6),
-                     ('etapa4_resumo.json',e4),('etapa10_nacional.json',e10)):
+                     ('etapa4_resumo.json',e4),('etapa10_nacional.json',e10),
+                     ('etapa_a_validacao_externa.json',ea),('etapa11_ampliado.json',e11),
+                     ('etapa12_trajetoria.json',e12),('etapa_c_inse.json',ec),
+                     ('etapa13_municipal.json',e13)):
         (p.ok if obj else p.aviso)(f'{nome}: {"lido" if obj else "ausente, seção será omitida"}')
     p.fim_etapa()
 
@@ -245,25 +423,68 @@ def main():
             cartoes+=(f'<div class="cartao"><span class="rotulo">escolas com evasão ≥ 20%</span>'
                       f'<span class="valor">{d["escolas_acima_de_20pc"]}</span>'
                       f'<span class="pe">de {d["escolas"]} escolas avaliadas</span></div>')
-    if e10:
-        comp=e10.get('comparacoes_com_intervalo',[])
+    # O cartão principal é o melhor modelo disponível: a Etapa 12 se existir, a 10 senão.
+    final=e12 or e10
+    if final:
+        comp=final.get('comparacoes_com_intervalo',[])
         bons=[c for c in comp if c['ic95_delta_f1_vs_trivial'][0]>0]
-        melhor=max(e10['resultados'],key=lambda r:float(r['roc_auc']))
-        cartoes+=(f'<div class="cartao"><span class="rotulo">base nacional · ROC-AUC</span>'
+        melhor=max(final['resultados'],key=lambda r:float(r['roc_auc']))
+        prev=0.251
+        if e10 and e10.get('resultados'):
+            r0=e10['resultados'][0];prev=float(r0['positivos_reais'])/float(r0['n'])
+        if melhor.get('precisao_top50') is not None:
+            cartoes+=(f'<div class="cartao"><span class="rotulo">acerto nas 50 primeiras '
+                      f'(P@50)</span>'
+                      f'<span class="valor">{pct(melhor["precisao_top50"])}</span>'
+                      f'<span class="pe">contra {pct(prev)} de uma lista ao acaso · '
+                      f'{melhor["algoritmo"]}</span></div>')
+        cartoes+=(f'<div class="cartao"><span class="rotulo">ordenação · ROC-AUC</span>'
                   f'<span class="valor">{num(melhor["roc_auc"],3)}</span>'
-                  f'<span class="pe">{melhor["algoritmo"]} em {len(e10["particao"]["teste"])} '
-                  f'estados nunca vistos · {len(bons)} de {len(comp)} superam o trivial</span></div>')
+                  f'<span class="pe">{melhor["algoritmo"]} em 7 estados nunca vistos · '
+                  f'{len(bons)} de {len(comp)} superam o trivial</span></div>')
+    if ea:
+        v=ea['validacao_2021_2022_RO']
+        cartoes+=(f'<div class="cartao"><span class="rotulo">validação externa contra o INEP'
+                  f'</span>'
+                  f'<span class="valor">{"passa" if v["dentro_da_faixa"] else "falha"}</span>'
+                  f'<span class="pe">oficial {v["comparavel_oficial"]:.1f}% dentro da faixa '
+                  f'{v["faixa_estimada_pelo_projeto"][0]:.1f}–'
+                  f'{v["faixa_estimada_pelo_projeto"][1]:.1f}% do projeto</span></div>'
+                  .replace('.',','))
+        cartoes+=(f'<div class="cartao"><span class="rotulo">da saída medida, quanto é EJA</span>'
+                  f'<span class="valor">'
+                  f'{pct(ea["achado_eja"]["fatia_da_saida_que_e_eja_em_RO"])}</span>'
+                  f'<span class="pe">em Rondônia: alunos que seguem estudando, não evadidos'
+                  f'</span></div>')
+    if e13:
+        c=e13['cancelamento_intramunicipal']
+        cartoes+=(f'<div class="cartao"><span class="rotulo">era transferência na mesma cidade'
+                  f'</span>'
+                  f'<span class="valor">{pct(c["proporcao_cancelada"])}</span>'
+                  f'<span class="pe">{milhar(c["cancelado"])} de '
+                  f'{milhar(c["perda_bruta_escolas"])} alunos "perdidos"</span></div>')
     limitacoes=((ev.get('limitacoes',[]) if ev else [])+(e6.get('cuidados',[]) if e6 else [])
-                +(e10.get('cuidados',[]) if e10 else []))
+                +(e10.get('cuidados',[]) if e10 else [])
+                +(ea.get('limitacoes',[]) if ea else [])
+                +(ec.get('limitacoes',[]) if ec else [])
+                +(e13.get('limitacoes',[]) if e13 else [])
+                +(e12.get('limitacoes',[]) if e12 else []))
+    vistas=set();unicas=[]
+    for x in limitacoes:
+        if x not in vistas:vistas.add(x);unicas.append(x)
     html=TEMPLATE.format(
         data=date.today().strftime('%d/%m/%Y'),
         cartoes=cartoes,
+        validacao=bloco_validacao(ea),
         evasao=bloco_evasao(ev),
         escolas=bloco_escolas(linhas_ev),
+        trajetoria=bloco_trajetoria(e12,e11,e10),
+        periferia=bloco_periferia(ec),
+        municipal=bloco_municipal(e13),
         modelos=bloco_modelos(e6),
         nacional=bloco_nacional(e10),
         abandono=bloco_abandono(e4),
-        limitacoes=''.join(f'<li>{x}</li>' for x in limitacoes))
+        limitacoes=''.join(f'<li>{x}</li>' for x in unicas))
     SAIDA.write_text(html,encoding='utf-8')
     p.ok(f'{SAIDA.name} ({SAIDA.stat().st_size/1024:.0f} KB)')
     p.destaque(f'abra: {SAIDA}')
@@ -313,6 +534,10 @@ margin:12px 0;overflow-x:auto;white-space:pre}}
 .aviso{{background:var(--amarelo);border:1px solid var(--amarelo-b);border-radius:8px;
 padding:12px 14px;margin:16px 0;font-size:.9rem}}
 .nota{{font-size:.88rem;color:var(--suave)}}
+.destaque-ok{{background:#eef7f1;border-left:4px solid var(--verde);padding:.8rem 1rem;
+  border-radius:4px}}
+.alerta-box{{background:var(--amarelo);border-left:4px solid var(--amarelo-b);padding:.8rem 1rem;
+  border-radius:4px}}
 .grafico img{{width:100%;height:auto;border:1px solid var(--linha);border-radius:8px;background:#fff}}
 .duas{{display:grid;grid-template-columns:1fr;gap:16px}}
 @media(min-width:760px){{.duas{{grid-template-columns:minmax(260px,.8fr) 1.2fr;align-items:start}}}}
@@ -333,9 +558,13 @@ color:var(--suave);font-size:.84rem}}
 <div class="cartoes">{cartoes}</div>
 </div></div>
 <main class="dentro">
+<section><h2>O que este número mede, e a validação contra o INEP</h2>{validacao}</section>
 <section><h2>Evasão escolar</h2>{evasao}</section>
 <section><h2>Escolas com maior evasão</h2>{escolas}</section>
-<section><h2>Previsão de evasão com a base nacional</h2>{nacional}</section>
+<section><h2>Previsão: o modelo final, com a trajetória da escola</h2>{trajetoria}</section>
+<section><h2>Periferia e centro: o nível socioeconômico</h2>{periferia}</section>
+<section><h2>Transferência entre escolas da mesma cidade</h2>{municipal}</section>
+<section><h2>Previsão de evasão com a base nacional (Etapa 10)</h2>{nacional}</section>
 <section><h2>Previsão de evasão só com Rondônia</h2>{modelos}</section>
 <section><h2>Modelos de abandono (etapas anteriores)</h2>{abandono}</section>
 <section><h2>Limitações</h2><ul class="lim">{limitacoes}</ul></section>

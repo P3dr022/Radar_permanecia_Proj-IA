@@ -4,11 +4,16 @@
 
 **Perguntas de pesquisa:**
 
-1. Dados públicos do INEP ajudam a identificar escolas estaduais de Ensino Médio de Rondônia com aumento de **pelo menos 3 pontos percentuais** na taxa de abandono no ano seguinte? (Etapas 2 a 4)
-2. Qual é a **taxa de evasão escolar** dessas escolas, medida entre anos letivos? (Etapa 5)
-3. Esses mesmos indicadores conseguem **prever** quais escolas terão mais evasão? (Etapas 6 e 10)
+1. Dados públicos do INEP ajudam a identificar escolas estaduais de Ensino Médio de Rondônia com aumento de **pelo menos 3 pontos percentuais** na taxa de abandono no ano seguinte? (Etapas 2 a 4) — **Resposta: não.**
+2. Qual é a **taxa de evasão escolar** dessas escolas, medida entre anos letivos? (Etapa 5) — **Resposta: sim, e validada contra o INEP na Etapa A.**
+3. Esses mesmos indicadores conseguem **prever** quais escolas terão mais evasão? (Etapas 6, 10, 11 e 12) — **Resposta: parcialmente, com sinal fraco de ordenação.**
+4. Dada uma lista de N escolas que a equipe consegue visitar, o modelo escolhe melhor essas N do que a regra do abandono ou do que o acaso? (Etapa 12) — **Resposta: sim, com folga.** Nas 50 primeiras escolas o acerto é de **78%** contra uma prevalência de 25,1%.
 
-**Dados utilizados:** Taxas de Rendimento Escolar por Escola (2021–2025), Taxas de Distorção Idade-Série por Escola (2021–2024) e Microdados do Censo Escolar da Educação Básica (2021–2024), todos do INEP.
+A pergunta 4 não é um resultado novo: é a pergunta 3 medida pela régua do uso real, que é entregar uma lista de prioridade de visita, e não rotular escolas uma a uma.
+
+**Sobre o que a "evasão" deste projeto mede.** A Etapa A descobriu que o INEP separa quatro destinos que somam 100% — promoção, repetência, evasão e **migração para EJA** — e que o cálculo deste projeto não tem a categoria EJA. Em Rondônia, **25,3%** do que o projeto chama de evasão é migração para a educação de jovens e adultos, de alunos que continuam estudando. A grandeza medida aqui é, portanto, **saída do ensino médio regular**, e é assim que deve ser citada. Corrigir por escola não é possível, porque o INEP publica a taxa de EJA apenas agregada por UF.
+
+**Dados utilizados:** Taxas de Rendimento Escolar por Escola (2021–2025), Taxas de Distorção Idade-Série por Escola (2021–2024), Microdados do Censo Escolar da Educação Básica (2021–2024), **Taxas de Transição Escolar entre Anos Letivos (2021/2022)** e **Indicador de Nível Socioeconômico por escola (INSE 2023)**, todos do INEP.
 
 ## Resultado principal
 
@@ -100,6 +105,71 @@ O valor negativo de São Paulo não é erro de conta: há escolas que terminaram
 **O que mudou em relação às etapas anteriores.** Três coisas ao mesmo tempo: o volume saltou de centenas para dezenas de milhares de escolas, o alvo deixou de depender de reconstrução e passou a ser medido pelo Censo, e a busca de hiperparâmetros ficou muito mais larga. O ganho é real, mas modesto em termos práticos: a precisão do melhor modelo fica em 0,34 contra uma prevalência de 0,25, ou seja, entre as escolas apontadas uma em cada três de fato está no quartil crítico. **Continua insuficiente para decisão administrativa sobre uma escola específica**, e serve para priorizar listas, não para rotular escolas.
 
 **Importante sobre o teste:** os resultados de 2025 já haviam sido examinados na etapa anterior, e tanto a inclusão da distorção quanto a do porte foram motivadas por essa análise. A Etapa 4 é a **terceira passada sobre o mesmo conjunto de avaliação**. Parâmetros, limiares e a forma de entrada do porte foram escolhidos apenas com a validação de 2023→2024, mas nenhuma das avaliações deve ser apresentada como validação cega independente nem como prova de generalização.
+
+### Etapa A — validação externa e a migração para EJA
+
+O INEP publica taxa de evasão nos [Indicadores de Fluxo Escolar](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-transicao), separando promoção, repetência, evasão e migração para EJA. `16_validar_externo.py` confronta o cálculo do projeto com essa fonte.
+
+- **A reconstrução do projeto passa a validação.** A faixa estimada para Rondônia em 2021→2022 era de **16,5% a 18,6%**; o comparável oficial é de **18,3%**, dentro da faixa. É a primeira validação externa do projeto, e ela valida justamente a parte que o próprio README declarava mais frágil.
+- O comparável soma evasão (13,7%) e migração para EJA (4,6%), ponderadas pela matrícula de 1ª e 2ª série, porque a coorte do projeto exclui a 3ª.
+- **A 2ª série é o gargalo, não a 1ª.** Oficial de RO: evasão de 11,5% na 1ª série, **16,9% na 2ª** e 5,4% na 3ª; migração para EJA de 3,5%, **6,2%** e 1,8%. A coorte do projeto, decomposta sem aproximação, concorda: 6,91% em 1ª→2ª e **9,32%** em 2ª→3ª em Rondônia; 4,26% e **4,80%** no país.
+- **Limites da fonte:** as taxas oficiais vão até 2021/2022 e **não existem por escola**, só por Brasil, região, UF e município. A transição 2023→2024, número principal do projeto, não tem contraparte oficial publicada.
+
+### Etapa 11 — troca do método de classificação
+
+`15_treinar_ampliado.py`. Os três algoritmos originais não eram adequados ao problema, e o diagnóstico é verificável nos modelos salvos:
+
+- A **Árvore** produzia apenas **72 probabilidades distintas** para 3.873 escolas, e **173 das 200 escolas do topo** empatavam no valor de corte — a lista de prioridade saía do desempate, não do modelo.
+- O **Naive Bayes** ajustava distribuição normal a **18 dos 35 atributos, que são binários 0/1**.
+- O **KNN** media distância em 35 dimensões, pesando igualmente percentual de abandono e flag de quadra de esportes.
+
+Entraram **HistGradientBoosting**, **Floresta Aleatória** (que já estava implementada e fora da lista) e **Regressão Logística** regularizada, sem nenhuma dependência nova. A seleção passou a ranquear por **PR-AUC** com desempate por precisão nas 200 primeiras, no lugar de F1 no limiar — que escolhia o modelo errado, já que a Árvore vencia em F1 e perdia feio no topo da lista.
+
+Resultado: ROC-AUC de 0,6478 para **0,6721**, e todos os novos modelos passaram a dar 3.873 escores distintos com **1 empate**. Mas o acerto no topo não subiu, e a **Regressão Logística empatou com o gradient boosting** — indício de que não havia estrutura de interação sobrando nesses atributos.
+
+### Etapa C — periferia e centro
+
+`17_inse_periferia.py` integra o **INSE 2023** por escola, com **98,4% de cobertura**.
+
+A leitura ingênua diria que escola pobre evade 2,3 vezes mais (7,15% no quartil de menor INSE contra 3,10% no de maior). **É falso, e é falácia de composição.** O INSE é quase um rótulo de estado: o Pará tem 71,7% das escolas no quartil mais pobre e Santa Catarina 85,6% no mais rico, e as UFs diferem enormemente em evasão por política de rede. **Dentro do mesmo estado a correlação média é de −0,0064**, variando de −0,15 a +0,24, com apenas 14 de 25 UFs no sinal esperado.
+
+E **o interior evade mais que a capital** (5,67% contra 4,00%), com INSE praticamente igual — o contrário da intuição. Capital contra interior, vale dizer, não é centro contra periferia dentro da cidade: isso exigiria a coordenada da escola cruzada com setor censitário do IBGE.
+
+### Etapa 13 — transferência dentro da mesma cidade
+
+`18_evasao_municipal.py` agrega a coorte por município antes de dividir, o que faz a transferência interna se cancelar.
+
+| Perda de alunos | Total |
+|---|---:|
+| somando só escolas que perderam | 352.857 |
+| somando só municípios que perderam | 248.885 |
+| **cancelado pela agregação** | **103.972 — 29,5% era transferência interna** |
+
+**Quase um terço do que o nível da escola chama de evasão é transferência dentro da própria cidade.** A taxa nacional não muda (4,51%), porque as somas são as mesmas; o que muda é o rótulo de cada unidade, e é o rótulo que o modelo aprende.
+
+Também se descobriu que o filtro da Etapa 10, ao descartar escolas com mais de 1,5× a coorte esperada, remove justamente as unidades de evasão negativa e **infla** a taxa nacional de 4,51% para 5,34%.
+
+Para a previsão, porém, limpar o rótulo **não ajudou**: com 5.529 municípios no lugar de 18.472 escolas, o melhor ROC-AUC caiu para 0,6383. Melhorou a medição, não a previsão. E a pergunta muda, de "qual escola visitar" para "qual rede municipal priorizar".
+
+### Etapa 12 — a trajetória da escola, e o modelo final
+
+`19_trajetoria.py`. A base tem cinco anos por escola e todas as etapas anteriores liam **apenas o ano-base**: quatro anos de trajetória estavam intocados no próprio repositório. A etapa acrescenta **21 atributos** aos 35 de base — variação, tendência e volatilidade de seis indicadores entre 2021 e 2023, mais variação e tendência da matrícula. A janela para em 2023, porque o alvo é a transição 2023→2024.
+
+| Modelo | PR-AUC | ROC-AUC | IC 95% do AUC | P@50 | P@200 | Ganho sobre a Etapa 11 |
+|---|---:|---:|---|---:|---:|---:|
+| **Floresta Aleatória** | **0,4331** | **0,6839** | [0,6650; 0,7031] | **0,7800** | 0,5750 | **+0,0190** |
+| HistGradientBoosting | 0,4252 | 0,6813 | [0,6618; 0,7003] | 0,6000 | **0,5900** | +0,0092 |
+| Regressão Logística | 0,4178 | 0,6769 | [0,6579; 0,6962] | 0,6200 | 0,5350 | +0,0052 |
+| KNN | 0,4125 | 0,6645 | [0,6451; 0,6836] | 0,6400 | 0,5750 | +0,0167 |
+| Árvore de Decisão | 0,3796 | 0,6443 | [0,6238; 0,6658] | 0,6400 | 0,5250 | +0,0043 |
+| Naive Bayes | 0,3320 | 0,6212 | [0,6009; 0,6408] | 0,4000 | 0,3550 | +0,0054 |
+
+- **Os seis modelos melhoraram; nenhum piorou.** É o maior ganho isolado do projeto.
+- **Nas 50 escolas de maior escore, 39 estão de fato no quartil crítico** — 78,0% contra uma prevalência de 25,1%, ou **3,1 vezes** a taxa base.
+- **Todos os seis superam o chute trivial com intervalo acima de zero**, contra cinco de seis na Etapa 11. A margem da Floresta, **+0,0643 [+0,0479; +0,0813]**, é a maior do projeto.
+- O que pesou foi a escola **encolhendo ou crescendo** (`tend_log_matriculas` é o 3º atributo de maior peso, `var_log_matriculas` o 7º) e **o quanto ela oscila** (`vol_reprovacao_em` e `vol_distorcao_em`). A hipótese da volatilidade vinha da Etapa 4, que achou escolas pequenas oscilando 5,98 p.p. sem que o porte rendesse previsão: a oscilação em si rendeu, o porte apenas a sinalizava de forma indireta.
+- A **calibração isotônica não ajudou**: ROC-AUC de 0,6826 contra 0,6839, e P@50 caindo de 0,78 para 0,74.
+- O ROC-AUC de 0,70 **não foi alcançado** (0,6839), nem o P@200 de 0,65 (0,5750), nem o PR-AUC de 0,48 (0,4336).
 
 ## Começar rápido
 
@@ -199,6 +269,12 @@ O servidor do INEP não envia o certificado intermediário da cadeia TLS, o que 
 | `12_evasao_nacional.py` | Calcula a evasão para as 27 UFs |
 | `13_treinar_nacional.py` | Treina os 3 algoritmos com busca ampla e validação entre estados |
 | `14_relatorio.py` | Gera o relatório HTML com gráficos embutidos |
+| `15_treinar_ampliado.py` | Etapa 11: troca o método por gradient boosting e seleciona por PR-AUC |
+| `16_validar_externo.py` | Etapa A: confronta a evasão com as taxas oficiais do INEP e separa a EJA |
+| `17_inse_periferia.py` | Etapa C: integra o INSE 2023 e testa periferia contra centro |
+| `18_evasao_municipal.py` | Etapa 13: agrega por município e mede a transferência interna |
+| `19_trajetoria.py` | Etapa 12: acrescenta a trajetória de 2021 a 2023 e treina o modelo final |
+| `ROTEIRO.md` | Documento de trabalho: metas, etapas, resultados e vereditos de cada uma |
 | `painel.py` | Painel de acompanhamento no terminal usado pelos scripts |
 | `executar.py` | Ponto de entrada único: monta o ambiente, mostra o menu e roda os passos |
 | `executar.bat` / `executar.sh` | Atalhos para Windows e para Linux/macOS |
@@ -286,12 +362,40 @@ Isso fecha um resultado negativo consistente em três frentes independentes: dis
 
 A Etapa 10 fechou a validação cega: com a base nacional, Árvore e KNN superam o chute trivial em sete estados nunca vistos, com intervalo acima de zero, e o ROC-AUC chega a 0,6492. A leitura correta não é que o problema foi resolvido, e sim que **o sinal existe e só aparece com volume**. Em 169 escolas ele se perde no ruído; em quase quatro mil ele se mede.
 
-Os próximos passos de maior retorno, nesta ordem: quando o Censo Escolar de 2025 for publicado, a transição 2024→2025 vira uma segunda safra medida e permite checar se o modelo se sustenta no tempo, e não apenas no espaço; separar escolas de tempo integral e militares, cuja saída de alunos é em boa parte transferência; e calibrar as probabilidades, já que hoje os escores servem para ordenar mas não valem como probabilidade.
+### O que as Etapas A a 13 acrescentaram
 
-Com dois indicadores estruturais testados sem resultado operacional, a hipótese de que indicadores agregados anuais por escola bastam para antecipar piora do abandono neste recorte fica enfraquecida. Antes de buscar um terceiro indicador, o passo mais produtivo é **validação temporal adicional com outras coortes ou outras unidades da federação, sem usar o teste de 2025 para escolher modelos**, de modo a obter ao menos uma avaliação verdadeiramente cega. Se ainda houver interesse em novos atributos, candidatos plausíveis são o Indicador de Nível Socioeconômico (INSE) e a infraestrutura escolar do Censo, mas qualquer nova inclusão deve ser decidida e registrada antes de observar o resultado.
+Quatro ataques independentes ao mesmo teto de previsão, com resultados muito diferentes entre si:
+
+| Ataque | Etapa | Resultado |
+|---|---|---|
+| trocar o algoritmo | 11 | ROC-AUC 0,6478 → 0,6721 (**+0,024**) |
+| acrescentar o nível socioeconômico | C | **sem efeito** — o gradiente aparente era composição por estado |
+| limpar o rótulo da transferência interna | 13 | 0,6721 → 0,6383 (**não melhorou** a previsão) |
+| usar a trajetória de quatro anos | 12 | 0,6721 → **0,6839**, e P@50 de 0,60 → **0,78** |
+
+A leitura honesta: o teto de ROC-AUC 0,70 **não foi rompido**, mas também **não está provado que seja intransponível** — havia informação não usada dentro do próprio repositório, e ela rendeu o maior ganho isolado do projeto. O que está esgotado é a troca de algoritmo, não necessariamente o dado.
+
+As três contribuições mais sólidas do projeto, porém, não dependem de o modelo ser bom:
+
+1. **A medição foi validada contra a fonte oficial** e passou (18,3% oficial dentro da faixa de 16,5%–18,6% estimada).
+2. **Um quarto do que se chamava evasão é migração para EJA**, e quase um terço da perda no nível da escola é transferência dentro da mesma cidade. São dois vieses quantificados que qualquer trabalho sobre evasão com dados do INEP precisa tratar.
+3. **A regra do abandono, que um gestor usaria sem modelo, tem ROC-AUC de 0,4711 — abaixo do acaso.** O indicador que o INEP publica e que está na mão de todo secretário ordena ao contrário. Para política pública isso vale mais que qualquer F1 deste projeto.
+
+### Próximos passos, nesta ordem
+
+1. **Quando o Censo Escolar de 2025 for publicado**, a transição 2024→2025 vira uma segunda safra medida e permite checar se o modelo se sustenta no tempo, não só no espaço. É o único caminho que remove o limite estrutural de hoje: toda a avaliação repousa sobre **uma única transição**.
+2. **Estender a janela da trajetória** além de três anos, aproveitando que ela já se mostrou a direção mais produtiva.
+3. **Geolocalização via Catálogo de Escolas do INEP**, cruzada com setor censitário e aglomerado subnormal do IBGE, para testar periferia geográfica de verdade — a Etapa C só conseguiu aproximar com capital contra interior.
+4. Testar **regressão da taxa contínua** no lugar da classificação em quartil, para não jogar fora a informação do alvo num binário.
+
+Já testados e **sem necessidade de repetir**: INSE (Etapa C), calibração de probabilidade (Etapa 12), separar tempo integral (`prop_integral` é hoje o atributo de maior peso do modelo final), e trocar de algoritmo (Etapa 11).
 
 ## Fontes
 
 - INEP. Taxas de Rendimento Escolar — Escolas, 2021–2025. https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-rendimento-escolar
 - INEP. Taxas de Distorção Idade-Série — Escolas, 2021–2024. https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-distorcao-idade-serie
 - INEP. Microdados do Censo Escolar da Educação Básica, 2021–2024. https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-escolar
+- INEP. Taxas de Transição Escolar entre Anos Letivos (Indicadores de Fluxo Escolar), 2021/2022. https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-transicao
+- INEP. Indicador de Nível Socioeconômico (INSE) por escola, 2023. https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/nivel-socioeconomico
+- INEP. Indicador de Nível Socioeconômico do Saeb 2021 — Nota Técnica. https://download.inep.gov.br/publicacoes/institucionais/estatisticas_e_indicadores/indicador_nivel_socioeconomico_saeb_2021_nota_tecnica.pdf
+- INEP. Dicionário de Indicadores Educacionais — Fórmulas de Cálculo. https://download.inep.gov.br/publicacoes/institucionais/estatisticas_e_indicadores/dicionario_de_indicadores_educacionais_formulas_de_calculo.pdf
