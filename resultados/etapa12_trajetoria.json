@@ -1,0 +1,622 @@
+{
+  "descricao": "Etapa 12: trajetória de quatro anos por escola, e calibração de probabilidade",
+  "motivacao": "A base tem 2021 a 2025 por escola e o carregamento da Etapa 10 lê apenas o ano-base. É a última fonte de informação nova sem download adicional, e o quarto ataque ao mesmo teto",
+  "janela": {
+    "anos": 3,
+    "termina_no_ano_base": true,
+    "cuidado": "A trajetória para em 2023 porque o alvo é a transição 2023->2024; usar 2024 ou 2025 vazaria o alvo"
+  },
+  "indicadores_resumidos": [
+    "abandono_em",
+    "reprovacao_em",
+    "distorcao_em",
+    "aband_1a",
+    "aband_2a",
+    "aband_3a"
+  ],
+  "resumos_por_indicador": [
+    "variação do último ano",
+    "tendência por mínimos quadrados",
+    "volatilidade (desvio padrão)"
+  ],
+  "atributos": {
+    "base": 35,
+    "trajetoria": 21,
+    "total": 56,
+    "lista_trajetoria": [
+      "var_abandono_em",
+      "tend_abandono_em",
+      "vol_abandono_em",
+      "var_reprovacao_em",
+      "tend_reprovacao_em",
+      "vol_reprovacao_em",
+      "var_distorcao_em",
+      "tend_distorcao_em",
+      "vol_distorcao_em",
+      "var_aband_1a",
+      "tend_aband_1a",
+      "vol_aband_1a",
+      "var_aband_2a",
+      "tend_aband_2a",
+      "vol_aband_2a",
+      "var_aband_3a",
+      "tend_aband_3a",
+      "vol_aband_3a",
+      "var_log_matriculas",
+      "tend_log_matriculas",
+      "anos_presentes"
+    ]
+  },
+  "amostra": {
+    "treino": 9937,
+    "validacao": 4662,
+    "teste": 3873
+  },
+  "limiares_por_uf": {
+    "AC": 0.1482,
+    "AL": 0.1353,
+    "AM": 0.1073,
+    "AP": 0.1662,
+    "BA": 0.1689,
+    "CE": 0.0847,
+    "DF": 0.1679,
+    "ES": 0.1824,
+    "GO": 0.1844,
+    "MA": 0.1164,
+    "MG": 0.1183,
+    "MS": 0.2512,
+    "MT": 0.2747,
+    "PA": 0.1532,
+    "PB": 0.1459,
+    "PE": 0.1599,
+    "PI": 0.1409,
+    "PR": 0.1406,
+    "RJ": 0.1599,
+    "RN": 0.11,
+    "RO": 0.1597,
+    "RR": 0.1255,
+    "RS": 0.1514,
+    "SC": 0.1123,
+    "SE": 0.2059,
+    "SP": 0.1954,
+    "TO": 0.1347
+  },
+  "escolhas": {
+    "GradBoost": {
+      "params": {
+        "learning_rate": 0.05,
+        "max_iter": 300,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 50,
+        "l2_regularization": 1.0,
+        "class_weight": null
+      },
+      "pr_auc_validacao": 0.4575,
+      "auc_validacao": 0.7108,
+      "p200_validacao": 0.675,
+      "limiar": 0.15,
+      "f1_validacao": 0.4881,
+      "criterio_antigo": {
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0,
+          "class_weight": "balanced"
+        },
+        "f1_validacao": 0.4891,
+        "mudou": true
+      }
+    },
+    "Floresta": {
+      "params": {
+        "n_estimators": 300,
+        "max_depth": 14,
+        "min_samples_leaf": 20,
+        "class_weight": null
+      },
+      "pr_auc_validacao": 0.46,
+      "auc_validacao": 0.7096,
+      "p200_validacao": 0.665,
+      "limiar": 0.25,
+      "f1_validacao": 0.4799,
+      "criterio_antigo": {
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 14,
+          "min_samples_leaf": 5,
+          "class_weight": null
+        },
+        "f1_validacao": 0.4826,
+        "mudou": true
+      }
+    },
+    "Logistica": {
+      "params": {
+        "C": 1.0,
+        "class_weight": null
+      },
+      "pr_auc_validacao": 0.4637,
+      "auc_validacao": 0.7123,
+      "p200_validacao": 0.63,
+      "limiar": 0.2,
+      "f1_validacao": 0.4873,
+      "criterio_antigo": {
+        "params": {
+          "C": 0.1,
+          "class_weight": "balanced"
+        },
+        "f1_validacao": 0.4928,
+        "mudou": true
+      }
+    },
+    "Arvore": {
+      "params": {
+        "max_depth": 5,
+        "min_samples_leaf": 20,
+        "criterion": "gini",
+        "class_weight": "balanced"
+      },
+      "pr_auc_validacao": 0.4244,
+      "auc_validacao": 0.6846,
+      "p200_validacao": 0.655,
+      "limiar": 0.45,
+      "f1_validacao": 0.4627,
+      "criterio_antigo": {
+        "params": {
+          "max_depth": 8,
+          "min_samples_leaf": 150,
+          "criterion": "gini",
+          "class_weight": "balanced"
+        },
+        "f1_validacao": 0.4695,
+        "mudou": true
+      }
+    },
+    "KNN": {
+      "params": {
+        "n_neighbors": 150,
+        "weights": "distance",
+        "p": 2
+      },
+      "pr_auc_validacao": 0.4373,
+      "auc_validacao": 0.6967,
+      "p200_validacao": 0.625,
+      "limiar": 0.2,
+      "f1_validacao": 0.4678,
+      "criterio_antigo": {
+        "params": {
+          "n_neighbors": 75,
+          "weights": "distance",
+          "p": 2
+        },
+        "f1_validacao": 0.4704,
+        "mudou": true
+      }
+    },
+    "NaiveBayes": {
+      "params": {
+        "var_smoothing": 1e-11
+      },
+      "pr_auc_validacao": 0.3694,
+      "auc_validacao": 0.6743,
+      "p200_validacao": 0.34,
+      "limiar": 0.15,
+      "f1_validacao": 0.4686,
+      "criterio_antigo": {
+        "params": {
+          "var_smoothing": 0.01
+        },
+        "f1_validacao": 0.4687,
+        "mudou": true
+      }
+    }
+  },
+  "resultados": [
+    {
+      "algoritmo": "GradBoost",
+      "papel": "proposto",
+      "limiar": 0.15,
+      "pr_auc_validacao": 0.4575,
+      "auc_validacao": 0.7108,
+      "n": 3873,
+      "positivos_reais": 973,
+      "positivos_previstos": 2523,
+      "acuracia": 0.5043,
+      "acuracia_balanceada": 0.6058,
+      "precisao": 0.3123,
+      "recall": 0.8099,
+      "f1": 0.4508,
+      "tn": 1165,
+      "fp": 1735,
+      "fn": 185,
+      "tp": 788,
+      "roc_auc": 0.6813,
+      "pr_auc": 0.4252,
+      "precisao_top50": 0.6,
+      "precisao_top200": 0.59,
+      "escores_distintos": 3873,
+      "empates_no_corte_topk": 1
+    },
+    {
+      "algoritmo": "Floresta",
+      "papel": "proposto",
+      "limiar": 0.25,
+      "pr_auc_validacao": 0.46,
+      "auc_validacao": 0.7096,
+      "n": 3873,
+      "positivos_reais": 973,
+      "positivos_previstos": 1989,
+      "acuracia": 0.5915,
+      "acuracia_balanceada": 0.6306,
+      "precisao": 0.3469,
+      "recall": 0.7091,
+      "f1": 0.4659,
+      "tn": 1601,
+      "fp": 1299,
+      "fn": 283,
+      "tp": 690,
+      "roc_auc": 0.6839,
+      "pr_auc": 0.4331,
+      "precisao_top50": 0.78,
+      "precisao_top200": 0.575,
+      "escores_distintos": 3873,
+      "empates_no_corte_topk": 1
+    },
+    {
+      "algoritmo": "Logistica",
+      "papel": "proposto",
+      "limiar": 0.2,
+      "pr_auc_validacao": 0.4637,
+      "auc_validacao": 0.7123,
+      "n": 3873,
+      "positivos_reais": 973,
+      "positivos_previstos": 2070,
+      "acuracia": 0.5773,
+      "acuracia_balanceada": 0.6256,
+      "precisao": 0.3396,
+      "recall": 0.7225,
+      "f1": 0.462,
+      "tn": 1533,
+      "fp": 1367,
+      "fn": 270,
+      "tp": 703,
+      "roc_auc": 0.6769,
+      "pr_auc": 0.4178,
+      "precisao_top50": 0.62,
+      "precisao_top200": 0.535,
+      "escores_distintos": 3873,
+      "empates_no_corte_topk": 1
+    },
+    {
+      "algoritmo": "Arvore",
+      "papel": "referencia",
+      "limiar": 0.45,
+      "pr_auc_validacao": 0.4244,
+      "auc_validacao": 0.6846,
+      "n": 3873,
+      "positivos_reais": 973,
+      "positivos_previstos": 2192,
+      "acuracia": 0.5371,
+      "acuracia_balanceada": 0.5929,
+      "precisao": 0.313,
+      "recall": 0.705,
+      "f1": 0.4335,
+      "tn": 1394,
+      "fp": 1506,
+      "fn": 287,
+      "tp": 686,
+      "roc_auc": 0.6443,
+      "pr_auc": 0.3796,
+      "precisao_top50": 0.64,
+      "precisao_top200": 0.525,
+      "escores_distintos": 29,
+      "empates_no_corte_topk": 40
+    },
+    {
+      "algoritmo": "KNN",
+      "papel": "referencia",
+      "limiar": 0.2,
+      "pr_auc_validacao": 0.4373,
+      "auc_validacao": 0.6967,
+      "n": 3873,
+      "positivos_reais": 973,
+      "positivos_previstos": 2228,
+      "acuracia": 0.5391,
+      "acuracia_balanceada": 0.6018,
+      "precisao": 0.3178,
+      "recall": 0.7276,
+      "f1": 0.4424,
+      "tn": 1380,
+      "fp": 1520,
+      "fn": 265,
+      "tp": 708,
+      "roc_auc": 0.6645,
+      "pr_auc": 0.4125,
+      "precisao_top50": 0.64,
+      "precisao_top200": 0.575,
+      "escores_distintos": 3873,
+      "empates_no_corte_topk": 1
+    },
+    {
+      "algoritmo": "NaiveBayes",
+      "papel": "referencia",
+      "limiar": 0.15,
+      "pr_auc_validacao": 0.3694,
+      "auc_validacao": 0.6743,
+      "n": 3873,
+      "positivos_reais": 973,
+      "positivos_previstos": 2489,
+      "acuracia": 0.4929,
+      "acuracia_balanceada": 0.5849,
+      "precisao": 0.3009,
+      "recall": 0.7698,
+      "f1": 0.4327,
+      "tn": 1160,
+      "fp": 1740,
+      "fn": 224,
+      "tp": 749,
+      "roc_auc": 0.6212,
+      "pr_auc": 0.332,
+      "precisao_top50": 0.4,
+      "precisao_top200": 0.355,
+      "escores_distintos": 3854,
+      "empates_no_corte_topk": 1
+    }
+  ],
+  "referencias": {
+    "Sempre_positivo": {
+      "n": 3873,
+      "positivos_reais": 973,
+      "positivos_previstos": 3873,
+      "acuracia": 0.2512,
+      "acuracia_balanceada": 0.5,
+      "precisao": 0.2512,
+      "recall": 1.0,
+      "f1": 0.4016,
+      "tn": 0,
+      "fp": 2900,
+      "fn": 0,
+      "tp": 973
+    },
+    "Regra_abandono": {
+      "n": 3873,
+      "positivos_reais": 973,
+      "positivos_previstos": 994,
+      "acuracia": 0.6078,
+      "acuracia_balanceada": 0.4823,
+      "precisao": 0.2254,
+      "recall": 0.2302,
+      "f1": 0.2278,
+      "tn": 2130,
+      "fp": 770,
+      "fn": 749,
+      "tp": 224,
+      "roc_auc": 0.4711,
+      "pr_auc": 0.2385,
+      "precisao_top50": 0.22,
+      "precisao_top200": 0.24
+    }
+  },
+  "calibracao": {
+    "algoritmo": "Floresta",
+    "metodo": "isotonic",
+    "cv": 3,
+    "limiar": 0.3,
+    "metricas": {
+      "n": 3873,
+      "positivos_reais": 973,
+      "positivos_previstos": 1255,
+      "acuracia": 0.686,
+      "acuracia_balanceada": 0.6309,
+      "precisao": 0.4032,
+      "recall": 0.52,
+      "f1": 0.4542,
+      "tn": 2151,
+      "fp": 749,
+      "fn": 467,
+      "tp": 506,
+      "roc_auc": 0.6826,
+      "pr_auc": 0.4336,
+      "precisao_top50": 0.74,
+      "precisao_top200": 0.575
+    },
+    "ganho_roc_auc": -0.0013
+  },
+  "comparacoes_com_intervalo": [
+    {
+      "algoritmo": "GradBoost",
+      "delta_f1_vs_trivial": 0.0492,
+      "ic95_delta_f1_vs_trivial": [
+        0.0371,
+        0.0617
+      ],
+      "ic95_roc_auc": [
+        0.6618,
+        0.7003
+      ]
+    },
+    {
+      "algoritmo": "Floresta",
+      "delta_f1_vs_trivial": 0.0643,
+      "ic95_delta_f1_vs_trivial": [
+        0.0479,
+        0.0813
+      ],
+      "ic95_roc_auc": [
+        0.665,
+        0.7031
+      ]
+    },
+    {
+      "algoritmo": "Logistica",
+      "delta_f1_vs_trivial": 0.0604,
+      "ic95_delta_f1_vs_trivial": [
+        0.0447,
+        0.0763
+      ],
+      "ic95_roc_auc": [
+        0.6579,
+        0.6962
+      ]
+    },
+    {
+      "algoritmo": "Arvore",
+      "delta_f1_vs_trivial": 0.0319,
+      "ic95_delta_f1_vs_trivial": [
+        0.0158,
+        0.0475
+      ],
+      "ic95_roc_auc": [
+        0.6238,
+        0.6658
+      ]
+    },
+    {
+      "algoritmo": "KNN",
+      "delta_f1_vs_trivial": 0.0408,
+      "ic95_delta_f1_vs_trivial": [
+        0.0253,
+        0.056
+      ],
+      "ic95_roc_auc": [
+        0.6451,
+        0.6836
+      ]
+    },
+    {
+      "algoritmo": "NaiveBayes",
+      "delta_f1_vs_trivial": 0.0311,
+      "ic95_delta_f1_vs_trivial": [
+        0.0175,
+        0.0438
+      ],
+      "ic95_roc_auc": [
+        0.6009,
+        0.6408
+      ]
+    }
+  ],
+  "comparacao_com_etapa11": {
+    "GradBoost": {
+      "etapa12": 0.6813,
+      "etapa11": 0.6721,
+      "ganho": 0.0092
+    },
+    "Floresta": {
+      "etapa12": 0.6839,
+      "etapa11": 0.6649,
+      "ganho": 0.019
+    },
+    "Logistica": {
+      "etapa12": 0.6769,
+      "etapa11": 0.6717,
+      "ganho": 0.0052
+    },
+    "Arvore": {
+      "etapa12": 0.6443,
+      "etapa11": 0.64,
+      "ganho": 0.0043
+    },
+    "KNN": {
+      "etapa12": 0.6645,
+      "etapa11": 0.6478,
+      "ganho": 0.0167
+    },
+    "NaiveBayes": {
+      "etapa12": 0.6212,
+      "etapa11": 0.6158,
+      "ganho": 0.0054
+    }
+  },
+  "importancia_dos_atributos": [
+    {
+      "atributo": "prop_integral",
+      "peso": 0.1594,
+      "origem": "base"
+    },
+    {
+      "atributo": "log_matriculas",
+      "peso": 0.06878,
+      "origem": "base"
+    },
+    {
+      "atributo": "tend_log_matriculas",
+      "peso": 0.06786,
+      "origem": "trajetória"
+    },
+    {
+      "atributo": "alunos_por_docente",
+      "peso": 0.05222,
+      "origem": "base"
+    },
+    {
+      "atributo": "log_matriculas_bas",
+      "peso": 0.04693,
+      "origem": "base"
+    },
+    {
+      "atributo": "alunos_por_turma",
+      "peso": 0.03386,
+      "origem": "base"
+    },
+    {
+      "atributo": "var_log_matriculas",
+      "peso": 0.03116,
+      "origem": "trajetória"
+    },
+    {
+      "atributo": "distorcao_em",
+      "peso": 0.02502,
+      "origem": "base"
+    },
+    {
+      "atributo": "distorcao_1a",
+      "peso": 0.02308,
+      "origem": "base"
+    },
+    {
+      "atributo": "vol_reprovacao_em",
+      "peso": 0.02191,
+      "origem": "trajetória"
+    },
+    {
+      "atributo": "distorcao_2a",
+      "peso": 0.02083,
+      "origem": "base"
+    },
+    {
+      "atributo": "vol_distorcao_em",
+      "peso": 0.02065,
+      "origem": "trajetória"
+    }
+  ],
+  "metas_do_roteiro": {
+    "alvos": {
+      "precisao_top200": 0.65,
+      "precisao_top50": 0.75,
+      "roc_auc": 0.7,
+      "pr_auc": 0.48
+    },
+    "valores": {
+      "precisao_top200": 0.575,
+      "precisao_top50": 0.78,
+      "roc_auc": 0.6839,
+      "pr_auc": 0.4336
+    },
+    "atingidas": {
+      "precisao_top200": false,
+      "precisao_top50": true,
+      "roc_auc": false,
+      "pr_auc": false
+    }
+  },
+  "veredito": "ganho real mas insuficiente, entre 0,68 e 0,72 de ROC-AUC; registra-se o avanço e segue-se para a consolidação",
+  "limitacoes": [
+    "A avaliação usa uma única transição, 2023->2024, a única com matrícula por série nos dois anos; nenhum resultado aqui é prova de generalização temporal",
+    "A trajetória só tem três anos de janela, e escolas que entraram na base depois de 2021 têm tendência calculada com menos pontos",
+    "O que o projeto chama de evasão inclui migração para EJA, conforme a Etapa A, e transferência entre escolas, conforme a Etapa 13",
+    "Os estados de teste já foram examinados em etapas anteriores; isto não é validação cega independente"
+  ]
+}
