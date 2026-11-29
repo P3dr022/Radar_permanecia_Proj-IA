@@ -34,26 +34,35 @@ PY_VENV=VENV/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
 MARCA=VENV/'.dependencias-ok'
 MINIMO=(3,9)
 
-# nome do passo, arquivo, precisa dos ZIPs nacionais?, descrição
-PASSOS=[
-    ('extrair',   '01_extrair_inep.py',          True,  'Extrai taxas de rendimento (2021–2025)'),
-    ('tdi',       '04_integrar_tdi.py',          True,  'Integra a distorção idade-série'),
-    ('porte',     '06_integrar_porte.py',        True,  'Integra matrículas do Censo Escolar'),
-    ('abandono',  '02_analisar_e_treinar.py',    False, 'Treina os modelos de abandono'),
-    ('priorizar', '03_diagnostico_priorizacao.py',False,'Analisa a priorização de escolas'),
-    ('tdi-mod',   '05_comparar_modelos_tdi.py',  False, 'Compara modelos com distorção'),
-    ('porte-mod', '07_comparar_modelos_porte.py',False, 'Compara modelos com porte'),
-    ('evasao',    '08_calcular_evasao.py',       False, 'Calcula a taxa de evasão escolar'),
-    ('validar',   '09_validar_evasao.py',        False, 'Roda os testes do cálculo de evasão'),
-    ('prever',    '10_modelar_evasao.py',        False, 'Treina os modelos de evasão'),
-    ('nacional',  '11_extrair_nacional.py',      True,  'Monta a base nacional (27 UFs, ~3 min)'),
-    ('ev-nac',    '12_evasao_nacional.py',       False, 'Calcula a evasão no país inteiro'),
-    ('treino-nac','13_treinar_nacional.py',      False, 'Treina os 3 algoritmos com validação entre estados'),
-    ('relatorio', '14_relatorio.py',             False, 'Gera o relatório HTML'),
-]
+# Os treze pacotes nacionais do INEP, exigidos pelos passos de extração.
 ZIPS=([f'tx_rend_escolas_{a}.zip' for a in range(2021,2026)]
       +[f'TDI_{a}_ESCOLAS.zip' for a in range(2021,2025)]
       +[f'microdados_censo_escolar_{a}.zip' for a in range(2021,2025)])
+
+# nome do passo, arquivo, arquivos exigidos em originais/ (ZIPS = os 13 nacionais), descrição
+PASSOS=[
+    ('extrair',    '01_extrair_inep.py',           ZIPS, 'Extrai taxas de rendimento (2021–2025)'),
+    ('tdi',        '04_integrar_tdi.py',           ZIPS, 'Integra a distorção idade-série'),
+    ('porte',      '06_integrar_porte.py',         ZIPS, 'Integra matrículas do Censo Escolar'),
+    ('abandono',   '02_analisar_e_treinar.py',     [],   'Treina os modelos de abandono'),
+    ('priorizar',  '03_diagnostico_priorizacao.py',[],   'Analisa a priorização de escolas'),
+    ('tdi-mod',    '05_comparar_modelos_tdi.py',   [],   'Compara modelos com distorção'),
+    ('porte-mod',  '07_comparar_modelos_porte.py', [],   'Compara modelos com porte'),
+    ('evasao',     '08_calcular_evasao.py',        [],   'Calcula a taxa de evasão escolar'),
+    ('validar',    '09_validar_evasao.py',         [],   'Roda os testes do cálculo de evasão'),
+    ('prever',     '10_modelar_evasao.py',         [],   'Treina os modelos de evasão'),
+    ('nacional',   '11_extrair_nacional.py',       ZIPS, 'Monta a base nacional (27 UFs, ~3 min)'),
+    ('ev-nac',     '12_evasao_nacional.py',        [],   'Calcula a evasão no país inteiro'),
+    ('treino-nac', '13_treinar_nacional.py',       [],   'Treina os 3 algoritmos com validação entre estados'),
+    ('ampliado',   '15_treinar_ampliado.py',       [],   'Etapa 11: gradient boosting e seleção por PR-AUC'),
+    ('validar-ext','16_validar_externo.py',
+     ['tx_transicao_brasil_regioes_ufs_2021_2022.zip'],  'Etapa A: valida a evasão contra o INEP'),
+    ('inse',       '17_inse_periferia.py',
+     ['INSE_2023_escolas.xlsx'],                         'Etapa C: INSE 2023, periferia e centro'),
+    ('municipal',  '18_evasao_municipal.py',       [],   'Etapa 13: agrega por município e mede a transferência'),
+    ('trajetoria', '19_trajetoria.py',             [],   'Etapa 12: trajetória de 4 anos, modelo final'),
+    ('relatorio',  '14_relatorio.py',              [],   'Gera o relatório HTML'),
+]
 
 
 CORES=dict(azul='36',verde='32',amarelo='33',vermelho='31',cinza='90',negrito='1')
@@ -129,12 +138,20 @@ def rodar(arquivo):
     return True
 
 
-def executar(nomes,tem_zips):
+def faltam_arquivos(exigidos):
+    """Devolve os arquivos que o passo exige e não estão em originais/."""
+    return [a for a in (exigidos or []) if not (ROOT/'originais'/a).exists()]
+
+
+def executar(nomes,tem_zips=None):
     escolhidos=[p for p in PASSOS if p[0] in nomes]
-    pulados=[p for p in escolhidos if p[2] and not tem_zips]
-    rodaveis=[p for p in escolhidos if not (p[2] and not tem_zips)]
-    for _,arq,_,desc in pulados:
-        print(cor(f'  pulando {arq}: precisa dos ZIPs do INEP em originais/','amarelo'))
+    pulados=[p for p in escolhidos if faltam_arquivos(p[2])]
+    rodaveis=[p for p in escolhidos if not faltam_arquivos(p[2])]
+    for _,arq,exig,desc in pulados:
+        falta=faltam_arquivos(exig)
+        quais=('os 13 ZIPs nacionais' if exig is ZIPS
+               else ', '.join(falta[:2])+(' e mais' if len(falta)>2 else ''))
+        print(cor(f'  pulando {arq}: precisa de {quais} em originais/','amarelo'))
     for nome,arq,_,desc in rodaveis:
         if not rodar(arq):
             print(cor('\nInterrompido. Corrija o erro acima e rode de novo.','vermelho'))
@@ -150,14 +167,17 @@ def menu(tem_zips):
         ('4','Gerar o relatório HTML',['relatorio']),
         ('5','Montar a base nacional (~3 min)',['nacional']),
         ('7','Treinar com a base nacional (validação entre estados)',['ev-nac','treino-nac']),
+        ('8','Modelo final: trajetória da escola (Etapa 12)',['trajetoria']),
+        ('9','Etapas novas: validação externa, INSE, municipal e trajetória',
+             ['validar-ext','inse','municipal','trajetoria']),
         ('6','Só conferir o ambiente',[]),
     ]
     print()
     print(cor('  O que você quer fazer?','negrito'))
     print()
     for n,rotulo,passos in opcoes:
-        precisa=any(p[2] for p in PASSOS if p[0] in passos)
-        marca=cor('  (precisa dos ZIPs do INEP)','cinza') if precisa and not tem_zips else ''
+        falta=any(faltam_arquivos(p[2]) for p in PASSOS if p[0] in passos)
+        marca=cor('  (precisa de arquivos do INEP)','cinza') if falta else ''
         print(f'    {cor(n,"azul")}  {rotulo}{marca}')
     print(f'    {cor("0","azul")}  Sair')
     print()
@@ -185,12 +205,15 @@ def main():
              'nacional':['nacional'],
              'modelos':['abandono','priorizar','tdi-mod','porte-mod','prever','ev-nac','treino-nac'],
              'nacional-treino':['ev-nac','treino-nac'],
+             'final':['trajetoria'],
+             'novas':['validar-ext','inse','municipal','trajetoria'],
              'checar':[]}
     if len(sys.argv)>1:
         pedido=sys.argv[1].lower()
         if pedido not in atalhos:
             print(cor(f'\n  Opção desconhecida: {pedido}','vermelho'))
-            print('  Use: tudo, evasao, modelos, relatorio, nacional, nacional-treino ou checar.')
+            print('  Use: tudo, evasao, modelos, relatorio, nacional, nacional-treino, '
+                  'final, novas ou checar.')
             sys.exit(1)
         passos=atalhos[pedido]
     else:

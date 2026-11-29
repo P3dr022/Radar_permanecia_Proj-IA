@@ -1,0 +1,790 @@
+{
+  "descricao": "Etapa C: nível socioeconômico da escola (INSE) e evasão; periferia e centro",
+  "fonte": {
+    "arquivo": "INSE_2023_escolas.xlsx",
+    "ano": 2023,
+    "endereco": "https://download.inep.gov.br/informacoes_estatisticas/indicadores_educacionais/2023/nivel_socioeconomico/INSE_2023_escolas.xlsx",
+    "escolas_no_arquivo": 69756,
+    "origem": "Saeb 2023; itens sobre escolaridade dos pais, bens do domicílio e infraestrutura da casa do aluno"
+  },
+  "cobertura": {
+    "escolas_com_evasao": 18472,
+    "casadas_com_inse": 18179,
+    "proporcao": 0.9841
+  },
+  "eixos": {
+    "media_inse": "perfil socioeconômico do alunado, em 8 níveis",
+    "tp_capital": "capital ou interior",
+    "tp_localizacao": "urbana ou rural"
+  },
+  "evasao_por_nivel_inse": [
+    {
+      "nivel": "Nível II",
+      "escolas": 1023,
+      "taxa_agregada": 0.0552,
+      "mediana": 0.0648,
+      "coorte": 213839.0
+    },
+    {
+      "nivel": "Nível III",
+      "escolas": 3887,
+      "taxa_agregada": 0.0765,
+      "mediana": 0.0742,
+      "coorte": 919959.0
+    },
+    {
+      "nivel": "Nível IV",
+      "escolas": 4539,
+      "taxa_agregada": 0.0699,
+      "mediana": 0.08,
+      "coorte": 984619.0
+    },
+    {
+      "nivel": "Nível V",
+      "escolas": 6889,
+      "taxa_agregada": 0.0343,
+      "mediana": 0.0766,
+      "coorte": 1565495.0
+    },
+    {
+      "nivel": "Nível VI",
+      "escolas": 1785,
+      "taxa_agregada": 0.0338,
+      "mediana": 0.0578,
+      "coorte": 414669.0
+    },
+    {
+      "nivel": "Nível VII",
+      "escolas": 53,
+      "taxa_agregada": 0.0527,
+      "mediana": 0.0588,
+      "coorte": 10309.0
+    }
+  ],
+  "evasao_por_quartil_inse": [
+    {
+      "quartil": 1,
+      "faixa_inse": [
+        2.46,
+        4.45
+      ],
+      "escolas": 4545,
+      "taxa_agregada": 0.0715,
+      "mediana": 0.0699,
+      "coorte": 1040085.0
+    },
+    {
+      "quartil": 2,
+      "faixa_inse": [
+        4.46,
+        4.96
+      ],
+      "escolas": 4476,
+      "taxa_agregada": 0.0725,
+      "mediana": 0.0817,
+      "coorte": 982271.0
+    },
+    {
+      "quartil": 3,
+      "faixa_inse": [
+        4.97,
+        5.27
+      ],
+      "escolas": 4562,
+      "taxa_agregada": 0.0398,
+      "mediana": 0.0794,
+      "coorte": 1024174.0
+    },
+    {
+      "quartil": 4,
+      "faixa_inse": [
+        5.28,
+        6.53
+      ],
+      "escolas": 4596,
+      "taxa_agregada": 0.031,
+      "mediana": 0.0667,
+      "coorte": 1062519.0
+    }
+  ],
+  "spearman_inse_evasao": {
+    "rho": -0.0096,
+    "p_valor": 0.19607690911485978
+  },
+  "evasao_por_area": [
+    {
+      "area": "Capital",
+      "escolas": 2568,
+      "taxa_agregada": 0.04,
+      "mediana": 0.0643,
+      "coorte": 826783.0,
+      "inse_medio": 4.912
+    },
+    {
+      "area": "Interior",
+      "escolas": 15611,
+      "taxa_agregada": 0.0567,
+      "mediana": 0.075,
+      "coorte": 3282265.0,
+      "inse_medio": 4.87
+    }
+  ],
+  "evasao_por_localizacao": [
+    {
+      "localizacao": "Urbana",
+      "escolas": 16164,
+      "taxa_agregada": 0.0531,
+      "mediana": 0.0739,
+      "coorte": 3886316.0,
+      "inse_medio": 4.927
+    },
+    {
+      "localizacao": "Rural",
+      "escolas": 2015,
+      "taxa_agregada": 0.058,
+      "mediana": 0.0743,
+      "coorte": 222732.0,
+      "inse_medio": 4.461
+    }
+  ],
+  "cruzamento_area_x_quartil": [
+    {
+      "area": "Capital",
+      "quartil_inse": 1,
+      "escolas": 379,
+      "taxa_agregada": 0.0713
+    },
+    {
+      "area": "Capital",
+      "quartil_inse": 2,
+      "escolas": 981,
+      "taxa_agregada": 0.0513
+    },
+    {
+      "area": "Capital",
+      "quartil_inse": 3,
+      "escolas": 707,
+      "taxa_agregada": 0.014
+    },
+    {
+      "area": "Capital",
+      "quartil_inse": 4,
+      "escolas": 501,
+      "taxa_agregada": 0.0413
+    },
+    {
+      "area": "Interior",
+      "quartil_inse": 1,
+      "escolas": 4166,
+      "taxa_agregada": 0.0715
+    },
+    {
+      "area": "Interior",
+      "quartil_inse": 2,
+      "escolas": 3495,
+      "taxa_agregada": 0.0823
+    },
+    {
+      "area": "Interior",
+      "quartil_inse": 3,
+      "escolas": 3855,
+      "taxa_agregada": 0.0484
+    },
+    {
+      "area": "Interior",
+      "quartil_inse": 4,
+      "escolas": 4095,
+      "taxa_agregada": 0.029
+    }
+  ],
+  "confundimento_por_estado": {
+    "spearman_nacional_sem_controle": -0.0096,
+    "spearman_dentro_da_uf_media": -0.0064,
+    "spearman_dentro_da_uf_minimo": -0.1514,
+    "spearman_dentro_da_uf_maximo": 0.2371,
+    "ufs_com_sinal_negativo": "14 de 25",
+    "gradiente_e_composicao": true,
+    "por_uf": [
+      {
+        "uf": "AC",
+        "escolas": 88,
+        "inse_medio": 4.535,
+        "evasao_agregada": 0.0902,
+        "concentracao_no_quartil_dominante": 0.4659,
+        "composicao_quartis": [
+          0.4205,
+          0.4659,
+          0.0795,
+          0.0341
+        ]
+      },
+      {
+        "uf": "AL",
+        "escolas": 225,
+        "inse_medio": 4.276,
+        "evasao_agregada": 0.0797,
+        "concentracao_no_quartil_dominante": 0.7733,
+        "composicao_quartis": [
+          0.7733,
+          0.2133,
+          0.0133,
+          0.0
+        ],
+        "spearman_dentro_da_uf": -0.0221,
+        "p_valor": 0.7418390067574674
+      },
+      {
+        "uf": "AM",
+        "escolas": 356,
+        "inse_medio": 4.359,
+        "evasao_agregada": 0.0449,
+        "concentracao_no_quartil_dominante": 0.5478,
+        "composicao_quartis": [
+          0.5478,
+          0.3567,
+          0.0618,
+          0.0337
+        ],
+        "spearman_dentro_da_uf": 0.0976,
+        "p_valor": 0.0658857677238941
+      },
+      {
+        "uf": "AP",
+        "escolas": 103,
+        "inse_medio": 4.572,
+        "evasao_agregada": 0.0815,
+        "concentracao_no_quartil_dominante": 0.5631,
+        "composicao_quartis": [
+          0.3204,
+          0.5631,
+          0.0874,
+          0.0291
+        ],
+        "spearman_dentro_da_uf": 0.0079,
+        "p_valor": 0.936498432592922
+      },
+      {
+        "uf": "BA",
+        "escolas": 893,
+        "inse_medio": 4.261,
+        "evasao_agregada": 0.1076,
+        "concentracao_no_quartil_dominante": 0.794,
+        "composicao_quartis": [
+          0.794,
+          0.1859,
+          0.0157,
+          0.0045
+        ],
+        "spearman_dentro_da_uf": -0.0174,
+        "p_valor": 0.6040256872784625
+      },
+      {
+        "uf": "CE",
+        "escolas": 671,
+        "inse_medio": 4.219,
+        "evasao_agregada": 0.0389,
+        "concentracao_no_quartil_dominante": 0.7794,
+        "composicao_quartis": [
+          0.7794,
+          0.2131,
+          0.003,
+          0.0045
+        ],
+        "spearman_dentro_da_uf": -0.037,
+        "p_valor": 0.33862737453660247
+      },
+      {
+        "uf": "DF",
+        "escolas": 92,
+        "inse_medio": 5.3,
+        "evasao_agregada": 0.1248,
+        "concentracao_no_quartil_dominante": 0.5109,
+        "composicao_quartis": [
+          0.0,
+          0.0652,
+          0.4239,
+          0.5109
+        ]
+      },
+      {
+        "uf": "ES",
+        "escolas": 275,
+        "inse_medio": 4.983,
+        "evasao_agregada": 0.1252,
+        "concentracao_no_quartil_dominante": 0.4764,
+        "composicao_quartis": [
+          0.0327,
+          0.3891,
+          0.4764,
+          0.1018
+        ],
+        "spearman_dentro_da_uf": -0.0488,
+        "p_valor": 0.4204621312057046
+      },
+      {
+        "uf": "GO",
+        "escolas": 668,
+        "inse_medio": 5.083,
+        "evasao_agregada": 0.0952,
+        "concentracao_no_quartil_dominante": 0.4865,
+        "composicao_quartis": [
+          0.018,
+          0.2979,
+          0.4865,
+          0.1976
+        ],
+        "spearman_dentro_da_uf": -0.013,
+        "p_valor": 0.7377541557315551
+      },
+      {
+        "uf": "MA",
+        "escolas": 684,
+        "inse_medio": 4.243,
+        "evasao_agregada": 0.0708,
+        "concentracao_no_quartil_dominante": 0.7632,
+        "composicao_quartis": [
+          0.7632,
+          0.2222,
+          0.0117,
+          0.0029
+        ],
+        "spearman_dentro_da_uf": 0.0674,
+        "p_valor": 0.07810337038025596
+      },
+      {
+        "uf": "MG",
+        "escolas": 2281,
+        "inse_medio": 4.904,
+        "evasao_agregada": 0.0508,
+        "concentracao_no_quartil_dominante": 0.3555,
+        "composicao_quartis": [
+          0.1469,
+          0.3555,
+          0.352,
+          0.1456
+        ],
+        "spearman_dentro_da_uf": -0.0194,
+        "p_valor": 0.3533602147948909
+      },
+      {
+        "uf": "MS",
+        "escolas": 287,
+        "inse_medio": 5.139,
+        "evasao_agregada": 0.082,
+        "concentracao_no_quartil_dominante": 0.453,
+        "composicao_quartis": [
+          0.0418,
+          0.1777,
+          0.453,
+          0.3275
+        ],
+        "spearman_dentro_da_uf": -0.0257,
+        "p_valor": 0.6640747177676657
+      },
+      {
+        "uf": "MT",
+        "escolas": 375,
+        "inse_medio": 5.032,
+        "evasao_agregada": 0.1416,
+        "concentracao_no_quartil_dominante": 0.4613,
+        "composicao_quartis": [
+          0.0187,
+          0.3787,
+          0.4613,
+          0.1413
+        ],
+        "spearman_dentro_da_uf": -0.1514,
+        "p_valor": 0.003282709008008631
+      },
+      {
+        "uf": "PA",
+        "escolas": 632,
+        "inse_medio": 4.269,
+        "evasao_agregada": 0.0413,
+        "concentracao_no_quartil_dominante": 0.7168,
+        "composicao_quartis": [
+          0.7168,
+          0.2753,
+          0.0063,
+          0.0016
+        ],
+        "spearman_dentro_da_uf": 0.0709,
+        "p_valor": 0.07483114718314732
+      },
+      {
+        "uf": "PB",
+        "escolas": 437,
+        "inse_medio": 4.375,
+        "evasao_agregada": 0.0429,
+        "concentracao_no_quartil_dominante": 0.6682,
+        "composicao_quartis": [
+          0.6682,
+          0.2952,
+          0.032,
+          0.0046
+        ],
+        "spearman_dentro_da_uf": 0.0204,
+        "p_valor": 0.6712597516179674
+      },
+      {
+        "uf": "PE",
+        "escolas": 726,
+        "inse_medio": 4.449,
+        "evasao_agregada": 0.1073,
+        "concentracao_no_quartil_dominante": 0.5096,
+        "composicao_quartis": [
+          0.5096,
+          0.4504,
+          0.0331,
+          0.0069
+        ],
+        "spearman_dentro_da_uf": -0.0778,
+        "p_valor": 0.03603979714677883
+      },
+      {
+        "uf": "PI",
+        "escolas": 468,
+        "inse_medio": 4.126,
+        "evasao_agregada": 0.0854,
+        "concentracao_no_quartil_dominante": 0.8718,
+        "composicao_quartis": [
+          0.8718,
+          0.1261,
+          0.0021,
+          0.0
+        ],
+        "spearman_dentro_da_uf": -0.0538,
+        "p_valor": 0.2455755864212136
+      },
+      {
+        "uf": "PR",
+        "escolas": 1423,
+        "inse_medio": 5.295,
+        "evasao_agregada": 0.0487,
+        "concentracao_no_quartil_dominante": 0.546,
+        "composicao_quartis": [
+          0.0077,
+          0.1152,
+          0.331,
+          0.546
+        ],
+        "spearman_dentro_da_uf": -0.1352,
+        "p_valor": 3.0976408162538303e-07
+      },
+      {
+        "uf": "RJ",
+        "escolas": 1086,
+        "inse_medio": 4.895,
+        "evasao_agregada": 0.0664,
+        "concentracao_no_quartil_dominante": 0.5976,
+        "composicao_quartis": [
+          0.0331,
+          0.5976,
+          0.3011,
+          0.0681
+        ],
+        "spearman_dentro_da_uf": 0.0943,
+        "p_valor": 0.0018722040627230756
+      },
+      {
+        "uf": "RN",
+        "escolas": 301,
+        "inse_medio": 4.396,
+        "evasao_agregada": 0.0346,
+        "concentracao_no_quartil_dominante": 0.608,
+        "composicao_quartis": [
+          0.608,
+          0.3654,
+          0.0266,
+          0.0
+        ],
+        "spearman_dentro_da_uf": 0.1372,
+        "p_valor": 0.017193978071659063
+      },
+      {
+        "uf": "RO",
+        "escolas": 165,
+        "inse_medio": 4.922,
+        "evasao_agregada": 0.0874,
+        "concentracao_no_quartil_dominante": 0.6364,
+        "composicao_quartis": [
+          0.0303,
+          0.6364,
+          0.2364,
+          0.097
+        ],
+        "spearman_dentro_da_uf": 0.0244,
+        "p_valor": 0.7562064385924099
+      },
+      {
+        "uf": "RR",
+        "escolas": 115,
+        "inse_medio": 4.375,
+        "evasao_agregada": 0.0511,
+        "concentracao_no_quartil_dominante": 0.5217,
+        "composicao_quartis": [
+          0.5217,
+          0.3565,
+          0.0957,
+          0.0261
+        ],
+        "spearman_dentro_da_uf": 0.2371,
+        "p_valor": 0.010725715894843332
+      },
+      {
+        "uf": "RS",
+        "escolas": 1046,
+        "inse_medio": 5.385,
+        "evasao_agregada": 0.0921,
+        "concentracao_no_quartil_dominante": 0.6692,
+        "composicao_quartis": [
+          0.001,
+          0.0698,
+          0.26,
+          0.6692
+        ],
+        "spearman_dentro_da_uf": -0.1287,
+        "p_valor": 2.9620219312776396e-05
+      },
+      {
+        "uf": "SC",
+        "escolas": 694,
+        "inse_medio": 5.492,
+        "evasao_agregada": 0.0517,
+        "concentracao_no_quartil_dominante": 0.8559,
+        "composicao_quartis": [
+          0.0014,
+          0.0115,
+          0.1311,
+          0.8559
+        ],
+        "spearman_dentro_da_uf": -0.1002,
+        "p_valor": 0.008227024705464813
+      },
+      {
+        "uf": "SE",
+        "escolas": 180,
+        "inse_medio": 4.426,
+        "evasao_agregada": 0.1214,
+        "concentracao_no_quartil_dominante": 0.5556,
+        "composicao_quartis": [
+          0.5556,
+          0.4222,
+          0.0222,
+          0.0
+        ],
+        "spearman_dentro_da_uf": -0.1262,
+        "p_valor": 0.09146336328679314
+      },
+      {
+        "uf": "SP",
+        "escolas": 3657,
+        "inse_medio": 5.262,
+        "evasao_agregada": -0.0121,
+        "concentracao_no_quartil_dominante": 0.4657,
+        "composicao_quartis": [
+          0.0008,
+          0.0932,
+          0.4403,
+          0.4657
+        ],
+        "spearman_dentro_da_uf": 0.0124,
+        "p_valor": 0.45506734648880537
+      },
+      {
+        "uf": "TO",
+        "escolas": 251,
+        "inse_medio": 4.659,
+        "evasao_agregada": 0.069,
+        "concentracao_no_quartil_dominante": 0.6733,
+        "composicao_quartis": [
+          0.2151,
+          0.6733,
+          0.0797,
+          0.0319
+        ],
+        "spearman_dentro_da_uf": 0.0262,
+        "p_valor": 0.6790771382810838
+      }
+    ],
+    "evasao_por_quartil_dentro_da_uf": [
+      {
+        "uf": "SP",
+        "quartil_inse": 2,
+        "escolas": 341,
+        "taxa_agregada": 0.0122
+      },
+      {
+        "uf": "SP",
+        "quartil_inse": 3,
+        "escolas": 1610,
+        "taxa_agregada": -0.0205
+      },
+      {
+        "uf": "SP",
+        "quartil_inse": 4,
+        "escolas": 1703,
+        "taxa_agregada": -0.0086
+      },
+      {
+        "uf": "MG",
+        "quartil_inse": 1,
+        "escolas": 335,
+        "taxa_agregada": 0.0435
+      },
+      {
+        "uf": "MG",
+        "quartil_inse": 2,
+        "escolas": 811,
+        "taxa_agregada": 0.0631
+      },
+      {
+        "uf": "MG",
+        "quartil_inse": 3,
+        "escolas": 803,
+        "taxa_agregada": 0.0545
+      },
+      {
+        "uf": "MG",
+        "quartil_inse": 4,
+        "escolas": 332,
+        "taxa_agregada": 0.0347
+      },
+      {
+        "uf": "PR",
+        "quartil_inse": 2,
+        "escolas": 164,
+        "taxa_agregada": 0.0714
+      },
+      {
+        "uf": "PR",
+        "quartil_inse": 3,
+        "escolas": 471,
+        "taxa_agregada": 0.0768
+      },
+      {
+        "uf": "PR",
+        "quartil_inse": 4,
+        "escolas": 777,
+        "taxa_agregada": 0.0364
+      },
+      {
+        "uf": "RJ",
+        "quartil_inse": 1,
+        "escolas": 36,
+        "taxa_agregada": 0.0779
+      },
+      {
+        "uf": "RJ",
+        "quartil_inse": 2,
+        "escolas": 649,
+        "taxa_agregada": 0.0633
+      },
+      {
+        "uf": "RJ",
+        "quartil_inse": 3,
+        "escolas": 327,
+        "taxa_agregada": 0.0684
+      },
+      {
+        "uf": "RJ",
+        "quartil_inse": 4,
+        "escolas": 74,
+        "taxa_agregada": 0.0818
+      },
+      {
+        "uf": "RS",
+        "quartil_inse": 2,
+        "escolas": 73,
+        "taxa_agregada": 0.1048
+      },
+      {
+        "uf": "RS",
+        "quartil_inse": 3,
+        "escolas": 272,
+        "taxa_agregada": 0.107
+      },
+      {
+        "uf": "RS",
+        "quartil_inse": 4,
+        "escolas": 700,
+        "taxa_agregada": 0.087
+      },
+      {
+        "uf": "BA",
+        "quartil_inse": 1,
+        "escolas": 709,
+        "taxa_agregada": 0.1096
+      },
+      {
+        "uf": "BA",
+        "quartil_inse": 2,
+        "escolas": 166,
+        "taxa_agregada": 0.1045
+      }
+    ],
+    "leitura": "O INSE é quase um rótulo de estado: cada UF se concentra num quartil e as UFs diferem enormemente em evasão. O gradiente nacional é efeito de composição; dentro do mesmo estado a relação desaparece e troca de sinal entre UFs"
+  },
+  "por_serie_e_quartil": [
+    {
+      "quartil": 1,
+      "escolas": 4542,
+      "evasao_1a_para_2a": 0.0702,
+      "evasao_2a_para_3a": 0.073
+    },
+    {
+      "quartil": 2,
+      "escolas": 4476,
+      "evasao_1a_para_2a": 0.0734,
+      "evasao_2a_para_3a": 0.0715
+    },
+    {
+      "quartil": 3,
+      "escolas": 4562,
+      "evasao_1a_para_2a": 0.0331,
+      "evasao_2a_para_3a": 0.0475
+    },
+    {
+      "quartil": 4,
+      "escolas": 4596,
+      "evasao_1a_para_2a": 0.0279,
+      "evasao_2a_para_3a": 0.0344
+    }
+  ],
+  "sinal_para_o_modelo": {
+    "prevalencia_geral_do_alvo": 0.2506,
+    "por_quartil": [
+      {
+        "quartil": 1,
+        "escolas": 4545,
+        "prevalencia_alvo": 0.2365
+      },
+      {
+        "quartil": 2,
+        "escolas": 4476,
+        "prevalencia_alvo": 0.2652
+      },
+      {
+        "quartil": 3,
+        "escolas": 4562,
+        "prevalencia_alvo": 0.2672
+      },
+      {
+        "quartil": 4,
+        "escolas": 4596,
+        "prevalencia_alvo": 0.2339
+      }
+    ],
+    "amplitude": 0.0333,
+    "diagnostico": "o INSE não serve para prever este alvo: a prevalência varia só 3,3 pontos entre quartis, e dentro do mesmo estado a correlação com a evasão é de -0,0064. O gradiente nacional de 7,15% contra 3,10% é composição por estado, não efeito do nível socioeconômico. Não deve romper o teto da Etapa 11"
+  },
+  "limitacoes": [
+    "Capital contra interior NÃO é centro contra periferia dentro da cidade. Delimitar periferia geográfica exigiria a coordenada da escola cruzada com setor censitário e aglomerado subnormal do IBGE",
+    "O INSE vem do Saeb e cobre as escolas que participaram da avaliação; a cobertura sobre as escolas com evasão medida está medida acima",
+    "A evasão usada é a transição 2023->2024, a única com matrícula por série nos dois anos",
+    "O que o projeto chama de evasão inclui migração para EJA, conforme a Etapa A",
+    "Associação entre INSE e evasão não é causa: escolas de INSE baixo diferem em muitas outras coisas ao mesmo tempo",
+    "O gradiente nacional por quartil de INSE é confundido pelo estado. Qualquer leitura do gradiente agregado sem controlar a UF é falácia de composição",
+    "Escolas que terminaram com mais de 1.5x a coorte esperada foram descartadas"
+  ]
+}

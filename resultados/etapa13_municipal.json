@@ -1,0 +1,606 @@
+{
+  "descricao": "Etapa 13: evasão agregada por município, rótulo sem transferência interna",
+  "motivacao": "A Etapa 11 mostrou que o teto não é do algoritmo (a Logística empatou com gradient boosting) e a Etapa C mostrou que o INSE não ajuda quando o alvo é relativo à UF entre escolas. Agregar por município remove a transferência interna do rótulo e move a comparação para dentro do estado, entre cidades",
+  "decisoes": [
+    "Escolas NÃO são filtradas por coorte nem por absorção antes de agregar, porque descartar a escola que recebeu e manter a que perdeu destrói o cancelamento. O filtro da Etapa 10 faz a taxa nacional subir de 4,51% para 5,34% por esse motivo",
+    "O descarte por absorção (acima de 1.5x) é aplicado no município, onde o que sobra é transferência entre cidades",
+    "O alvo continua relativo à UF, agora entre municípios: quartil dentro do município é inviável porque a mediana é de uma escola por município",
+    "Algoritmos, grade e critério de seleção por PR-AUC importados da Etapa 11; partição por UF importada da Etapa 10"
+  ],
+  "cancelamento_intramunicipal": {
+    "perda_bruta_escolas": 352857.0,
+    "perda_liquida_municipios": 248885.0,
+    "cancelado": 103972.0,
+    "proporcao_cancelada": 0.2947,
+    "taxa_nacional": 0.0451
+  },
+  "amostra": {
+    "escolas_de_entrada": 19109,
+    "municipios": 5529,
+    "treino": 2517,
+    "validacao": 1625,
+    "teste": 1387,
+    "atributos": 40,
+    "coorte_minima_municipio": 20,
+    "razao_maxima": 1.5,
+    "prevalencia": 0.2516,
+    "prevalencia_teste": 0.2516
+  },
+  "atributos": [
+    "log_escolas",
+    "log_matriculas",
+    "log_matriculas_bas",
+    "log_coorte",
+    "alunos_por_turma",
+    "alunos_por_docente",
+    "prop_integral",
+    "prop_rural",
+    "prop_capital",
+    "media_inse",
+    "desvio_inse",
+    "abandono_em",
+    "reprovacao_em",
+    "aband_1a",
+    "reprov_1a",
+    "aband_2a",
+    "reprov_2a",
+    "aband_3a",
+    "reprov_3a",
+    "distorcao_em",
+    "distorcao_1a",
+    "distorcao_2a",
+    "distorcao_3a",
+    "in_acessibilidade_inexistente",
+    "in_agua_potavel",
+    "in_alimentacao",
+    "in_banheiro",
+    "in_biblioteca",
+    "in_biblioteca_sala_leitura",
+    "in_eja",
+    "in_energia_rede_publica",
+    "in_equip_multimidia",
+    "in_esgoto_rede_publica",
+    "in_internet",
+    "in_internet_alunos",
+    "in_laboratorio_ciencias",
+    "in_laboratorio_informatica",
+    "in_prof",
+    "in_quadra_esportes",
+    "in_refeitorio"
+  ],
+  "limiares_por_uf": {
+    "AC": 0.0938,
+    "AL": 0.108,
+    "AM": 0.0633,
+    "AP": 0.1149,
+    "BA": 0.1406,
+    "CE": 0.0618,
+    "DF": 0.125,
+    "ES": 0.1474,
+    "GO": 0.1265,
+    "MA": 0.0989,
+    "MG": 0.0877,
+    "MS": 0.1269,
+    "MT": 0.2111,
+    "PA": 0.1054,
+    "PB": 0.1079,
+    "PE": 0.137,
+    "PI": 0.1293,
+    "PR": 0.0939,
+    "RJ": 0.111,
+    "RN": 0.0762,
+    "RO": 0.1051,
+    "RR": 0.1152,
+    "RS": 0.1126,
+    "SC": 0.0832,
+    "SE": 0.154,
+    "SP": 0.075,
+    "TO": 0.1112
+  },
+  "inse_na_nova_unidade": {
+    "spearman_dentro_da_uf_entre_municipios": -0.0228,
+    "spearman_entre_escolas_na_etapa_c": -0.0064,
+    "por_quartil": [
+      {
+        "quartil": 1,
+        "municipios": 1348,
+        "prevalencia_alvo": 0.2604,
+        "evasao_agregada": 0.0635
+      },
+      {
+        "quartil": 2,
+        "municipios": 1395,
+        "prevalencia_alvo": 0.2387,
+        "evasao_agregada": 0.0692
+      },
+      {
+        "quartil": 3,
+        "municipios": 1380,
+        "prevalencia_alvo": 0.2891,
+        "evasao_agregada": 0.0281
+      },
+      {
+        "quartil": 4,
+        "municipios": 1376,
+        "prevalencia_alvo": 0.2137,
+        "evasao_agregada": 0.0279
+      }
+    ],
+    "amplitude": 0.0754,
+    "monotonico": false,
+    "veredito": "a amplitude de 7,5 pontos NÃO é sinal: a prevalência não cresce nem decresce com o INSE (o 3º quartil é o mais alto) e o Spearman dentro da UF segue em -0,0228. É variação sem direção"
+  },
+  "escolhas": {
+    "GradBoost": {
+      "params": {
+        "learning_rate": 0.05,
+        "max_iter": 300,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "l2_regularization": 1.0,
+        "class_weight": "balanced"
+      },
+      "pr_auc_validacao": 0.3805,
+      "auc_validacao": 0.6464,
+      "p200_validacao": 0.42,
+      "limiar": 0.3,
+      "f1_validacao": 0.4459,
+      "criterio_antigo": {
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0,
+          "class_weight": "balanced"
+        },
+        "f1_validacao": 0.4459,
+        "mudou": false
+      }
+    },
+    "Floresta": {
+      "params": {
+        "n_estimators": 300,
+        "max_depth": 8,
+        "min_samples_leaf": 20,
+        "class_weight": "balanced"
+      },
+      "pr_auc_validacao": 0.4073,
+      "auc_validacao": 0.6844,
+      "p200_validacao": 0.495,
+      "limiar": 0.45,
+      "f1_validacao": 0.4639,
+      "criterio_antigo": {
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 14,
+          "min_samples_leaf": 5,
+          "class_weight": "balanced"
+        },
+        "f1_validacao": 0.4681,
+        "mudou": true
+      }
+    },
+    "Logistica": {
+      "params": {
+        "C": 10.0,
+        "class_weight": "balanced"
+      },
+      "pr_auc_validacao": 0.429,
+      "auc_validacao": 0.6866,
+      "p200_validacao": 0.51,
+      "limiar": 0.5,
+      "f1_validacao": 0.4718,
+      "criterio_antigo": {
+        "params": {
+          "C": 10.0,
+          "class_weight": null
+        },
+        "f1_validacao": 0.4729,
+        "mudou": true
+      }
+    },
+    "Arvore": {
+      "params": {
+        "max_depth": 12,
+        "min_samples_leaf": 60,
+        "criterion": "gini",
+        "class_weight": null
+      },
+      "pr_auc_validacao": 0.3411,
+      "auc_validacao": 0.6107,
+      "p200_validacao": 0.385,
+      "limiar": 0.25,
+      "f1_validacao": 0.4214,
+      "criterio_antigo": {
+        "params": {
+          "max_depth": 8,
+          "min_samples_leaf": 20,
+          "criterion": "gini",
+          "class_weight": null
+        },
+        "f1_validacao": 0.4371,
+        "mudou": true
+      }
+    },
+    "KNN": {
+      "params": {
+        "n_neighbors": 300,
+        "weights": "distance",
+        "p": 2
+      },
+      "pr_auc_validacao": 0.3852,
+      "auc_validacao": 0.6653,
+      "p200_validacao": 0.445,
+      "limiar": 0.25,
+      "f1_validacao": 0.4492,
+      "criterio_antigo": {
+        "params": {
+          "n_neighbors": 300,
+          "weights": "distance",
+          "p": 1
+        },
+        "f1_validacao": 0.4606,
+        "mudou": true
+      }
+    },
+    "NaiveBayes": {
+      "params": {
+        "var_smoothing": 0.1
+      },
+      "pr_auc_validacao": 0.3509,
+      "auc_validacao": 0.6488,
+      "p200_validacao": 0.4,
+      "limiar": 0.15,
+      "f1_validacao": 0.3315,
+      "criterio_antigo": {
+        "params": {
+          "var_smoothing": 0.01
+        },
+        "f1_validacao": 0.332,
+        "mudou": true
+      }
+    }
+  },
+  "resultados": [
+    {
+      "algoritmo": "GradBoost",
+      "papel": "proposto",
+      "limiar": 0.3,
+      "pr_auc_validacao": 0.3805,
+      "auc_validacao": 0.6464,
+      "n": 1387,
+      "positivos_reais": 349,
+      "positivos_previstos": 917,
+      "acuracia": 0.4766,
+      "acuracia_balanceada": 0.5752,
+      "precisao": 0.2944,
+      "recall": 0.7736,
+      "f1": 0.4265,
+      "tn": 391,
+      "fp": 647,
+      "fn": 79,
+      "tp": 270,
+      "roc_auc": 0.6182,
+      "pr_auc": 0.3528,
+      "precisao_top50": 0.46,
+      "precisao_top200": 0.395,
+      "escores_distintos": 1387,
+      "empates_no_corte_topk": 1
+    },
+    {
+      "algoritmo": "Floresta",
+      "papel": "proposto",
+      "limiar": 0.45,
+      "pr_auc_validacao": 0.4073,
+      "auc_validacao": 0.6844,
+      "n": 1387,
+      "positivos_reais": 349,
+      "positivos_previstos": 918,
+      "acuracia": 0.4715,
+      "acuracia_balanceada": 0.5689,
+      "precisao": 0.2908,
+      "recall": 0.765,
+      "f1": 0.4215,
+      "tn": 387,
+      "fp": 651,
+      "fn": 82,
+      "tp": 267,
+      "roc_auc": 0.6131,
+      "pr_auc": 0.355,
+      "precisao_top50": 0.44,
+      "precisao_top200": 0.38,
+      "escores_distintos": 1387,
+      "empates_no_corte_topk": 1
+    },
+    {
+      "algoritmo": "Logistica",
+      "papel": "proposto",
+      "limiar": 0.5,
+      "pr_auc_validacao": 0.429,
+      "auc_validacao": 0.6866,
+      "n": 1387,
+      "positivos_reais": 349,
+      "positivos_previstos": 618,
+      "acuracia": 0.597,
+      "acuracia_balanceada": 0.5928,
+      "precisao": 0.3301,
+      "recall": 0.5845,
+      "f1": 0.4219,
+      "tn": 624,
+      "fp": 414,
+      "fn": 145,
+      "tp": 204,
+      "roc_auc": 0.6383,
+      "pr_auc": 0.3812,
+      "precisao_top50": 0.52,
+      "precisao_top200": 0.465,
+      "escores_distintos": 1387,
+      "empates_no_corte_topk": 1
+    },
+    {
+      "algoritmo": "Arvore",
+      "papel": "referencia",
+      "limiar": 0.25,
+      "pr_auc_validacao": 0.3411,
+      "auc_validacao": 0.6107,
+      "n": 1387,
+      "positivos_reais": 349,
+      "positivos_previstos": 827,
+      "acuracia": 0.491,
+      "acuracia_balanceada": 0.5515,
+      "precisao": 0.2842,
+      "recall": 0.6734,
+      "f1": 0.3997,
+      "tn": 446,
+      "fp": 592,
+      "fn": 114,
+      "tp": 235,
+      "roc_auc": 0.5833,
+      "pr_auc": 0.3171,
+      "precisao_top50": 0.46,
+      "precisao_top200": 0.365,
+      "escores_distintos": 51,
+      "empates_no_corte_topk": 105
+    },
+    {
+      "algoritmo": "KNN",
+      "papel": "referencia",
+      "limiar": 0.25,
+      "pr_auc_validacao": 0.3852,
+      "auc_validacao": 0.6653,
+      "n": 1387,
+      "positivos_reais": 349,
+      "positivos_previstos": 686,
+      "acuracia": 0.5696,
+      "acuracia_balanceada": 0.5888,
+      "precisao": 0.3192,
+      "recall": 0.6275,
+      "f1": 0.4232,
+      "tn": 571,
+      "fp": 467,
+      "fn": 130,
+      "tp": 219,
+      "roc_auc": 0.619,
+      "pr_auc": 0.3614,
+      "precisao_top50": 0.42,
+      "precisao_top200": 0.4,
+      "escores_distintos": 1387,
+      "empates_no_corte_topk": 1
+    },
+    {
+      "algoritmo": "NaiveBayes",
+      "papel": "referencia",
+      "limiar": 0.15,
+      "pr_auc_validacao": 0.3509,
+      "auc_validacao": 0.6488,
+      "n": 1387,
+      "positivos_reais": 349,
+      "positivos_previstos": 675,
+      "acuracia": 0.5573,
+      "acuracia_balanceada": 0.5673,
+      "precisao": 0.3037,
+      "recall": 0.5874,
+      "f1": 0.4004,
+      "tn": 568,
+      "fp": 470,
+      "fn": 144,
+      "tp": 205,
+      "roc_auc": 0.589,
+      "pr_auc": 0.316,
+      "precisao_top50": 0.3,
+      "precisao_top200": 0.375,
+      "escores_distintos": 1349,
+      "empates_no_corte_topk": 1
+    }
+  ],
+  "referencias": {
+    "Sempre_positivo": {
+      "n": 1387,
+      "positivos_reais": 349,
+      "positivos_previstos": 1387,
+      "acuracia": 0.2516,
+      "acuracia_balanceada": 0.5,
+      "precisao": 0.2516,
+      "recall": 1.0,
+      "f1": 0.4021,
+      "tn": 0,
+      "fp": 1038,
+      "fn": 0,
+      "tp": 349
+    },
+    "Regra_abandono": {
+      "n": 1387,
+      "positivos_reais": 349,
+      "positivos_previstos": 347,
+      "acuracia": 0.5991,
+      "acuracia_balanceada": 0.4669,
+      "precisao": 0.2017,
+      "recall": 0.2006,
+      "f1": 0.2011,
+      "tn": 761,
+      "fp": 277,
+      "fn": 279,
+      "tp": 70,
+      "roc_auc": 0.4534,
+      "pr_auc": 0.2341,
+      "precisao_top50": 0.22,
+      "precisao_top200": 0.215
+    }
+  },
+  "por_estado_de_teste": [
+    {
+      "uf": "RO",
+      "municipios": 52,
+      "f1": 0.5385,
+      "roc_auc": 0.6963,
+      "precisao_top20": 0.4
+    },
+    {
+      "uf": "MT",
+      "municipios": 140,
+      "f1": 0.3373,
+      "roc_auc": 0.5935,
+      "precisao_top20": 0.55
+    },
+    {
+      "uf": "PE",
+      "municipios": 185,
+      "f1": 0.4751,
+      "roc_auc": 0.7536,
+      "precisao_top20": 0.75
+    },
+    {
+      "uf": "RS",
+      "municipios": 483,
+      "f1": 0.3481,
+      "roc_auc": 0.5852,
+      "precisao_top20": 0.4
+    },
+    {
+      "uf": "GO",
+      "municipios": 244,
+      "f1": 0.407,
+      "roc_auc": 0.6169,
+      "precisao_top20": 0.3
+    },
+    {
+      "uf": "PB",
+      "municipios": 221,
+      "f1": 0.4976,
+      "roc_auc": 0.7368,
+      "precisao_top20": 0.45
+    },
+    {
+      "uf": "AM",
+      "municipios": 62,
+      "f1": 0.4667,
+      "roc_auc": 0.7745,
+      "precisao_top20": 0.5
+    }
+  ],
+  "comparacoes_com_intervalo": [
+    {
+      "algoritmo": "GradBoost",
+      "delta_f1_vs_trivial": 0.0244,
+      "ic95_delta_f1_vs_trivial": [
+        0.0026,
+        0.0459
+      ],
+      "ic95_roc_auc": [
+        0.5845,
+        0.6522
+      ]
+    },
+    {
+      "algoritmo": "Floresta",
+      "delta_f1_vs_trivial": 0.0194,
+      "ic95_delta_f1_vs_trivial": [
+        -0.002,
+        0.042
+      ],
+      "ic95_roc_auc": [
+        0.5794,
+        0.6489
+      ]
+    },
+    {
+      "algoritmo": "Logistica",
+      "delta_f1_vs_trivial": 0.0198,
+      "ic95_delta_f1_vs_trivial": [
+        -0.0138,
+        0.0533
+      ],
+      "ic95_roc_auc": [
+        0.6036,
+        0.6736
+      ]
+    },
+    {
+      "algoritmo": "Arvore",
+      "delta_f1_vs_trivial": -0.0024,
+      "ic95_delta_f1_vs_trivial": [
+        -0.0274,
+        0.0242
+      ],
+      "ic95_roc_auc": [
+        0.5504,
+        0.6183
+      ]
+    },
+    {
+      "algoritmo": "KNN",
+      "delta_f1_vs_trivial": 0.0211,
+      "ic95_delta_f1_vs_trivial": [
+        -0.0083,
+        0.0527
+      ],
+      "ic95_roc_auc": [
+        0.5845,
+        0.6546
+      ]
+    },
+    {
+      "algoritmo": "NaiveBayes",
+      "delta_f1_vs_trivial": -0.0017,
+      "ic95_delta_f1_vs_trivial": [
+        -0.033,
+        0.03
+      ],
+      "ic95_roc_auc": [
+        0.5548,
+        0.6248
+      ]
+    }
+  ],
+  "melhor_modelo": "Logistica",
+  "metas_do_roteiro": {
+    "alvos": {
+      "precisao_top200": 0.65,
+      "precisao_top50": 0.75,
+      "roc_auc": 0.7,
+      "pr_auc": 0.48
+    },
+    "valores": {
+      "precisao_top200": 0.465,
+      "precisao_top50": 0.52,
+      "roc_auc": 0.6383,
+      "pr_auc": 0.3812
+    },
+    "atingidas": {
+      "precisao_top200": false,
+      "precisao_top50": false,
+      "roc_auc": false,
+      "pr_auc": false
+    }
+  },
+  "diagnostico": "limpar o rótulo não melhorou a previsão. Com a transferência interna removida e menos unidades, o sinal não aumenta: o limite é da informação disponível, não do rótulo nem do algoritmo",
+  "limitacoes": [
+    "A pergunta mudou: deixou de ser \"qual escola visitar\" e passou a ser \"qual rede municipal priorizar\". Isso é decisão de pesquisa, não consequência técnica",
+    "As unidades caíram de 18.472 escolas para 5529 municípios, então os intervalos de confiança alargam",
+    "Transferência ENTRE municípios continua entrando como evasão",
+    "A avaliação usa uma única transição, 2023->2024",
+    "O que o projeto chama de evasão inclui migração para EJA, conforme a Etapa A",
+    "Os estados de teste já foram examinados em etapas anteriores; isto não é validação cega independente"
+  ]
+}

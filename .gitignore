@@ -2,3 +2,14 @@
 __pycache__/
 *.pyc
 originais/*.zip
+originais/*.xlsx
+originais/*.ods
+
+# Modelos grandes demais para o historico do Git. Regeneram-se com semente fixa
+# (SEED=2026) a partir dos dados e do codigo versionados:
+#   python executar.py ampliado   -> Etapa11_Floresta.joblib
+#   python executar.py trajetoria -> Etapa12_Floresta_*.joblib e Etapa12_KNN_trajetoria.joblib
+modelos/Etapa11_Floresta.joblib
+modelos/Etapa12_Floresta_trajetoria.joblib
+modelos/Etapa12_Floresta_calibrado.joblib
+modelos/Etapa12_KNN_trajetoria.joblib

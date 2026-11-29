@@ -1,0 +1,287 @@
+{
+  "descricao": "Etapa A: validação externa contra as taxas oficiais do INEP e separação da EJA",
+  "fonte_oficial": {
+    "arquivo": "tx_transicao_brasil_regioes_ufs_2021_2022.zip",
+    "transicao": "2021/2022",
+    "endereco": "https://download.inep.gov.br/informacoes_estatisticas/indicadores_educacionais/taxa_transicao/tx_transicao_brasil_regioes_ufs_2021_2022.zip",
+    "niveis_disponiveis": [
+      "Brasil",
+      "regiões",
+      "UFs",
+      "municípios"
+    ],
+    "nivel_escola_disponivel": false,
+    "edicao_mais_recente_publicada": "2021/2022"
+  },
+  "taxas_oficiais_em": [
+    {
+      "unidade": "Brasil (estadual)",
+      "evasao": {
+        "total": 9.7,
+        "1a": 9.0,
+        "2a": 13.6,
+        "3a": 6.0
+      },
+      "migracao_eja": {
+        "total": 2.0,
+        "1a": 2.0,
+        "2a": 3.0,
+        "3a": 0.7
+      },
+      "repetencia": {
+        "total": 4.4,
+        "1a": 5.4,
+        "2a": 4.7,
+        "3a": 2.9
+      },
+      "promocao": {
+        "total": 83.9,
+        "1a": 83.6,
+        "2a": 78.7,
+        "3a": 90.4
+      }
+    },
+    {
+      "unidade": "Rondônia (pública)",
+      "evasao": {
+        "total": 11.8,
+        "1a": 11.5,
+        "2a": 16.9,
+        "3a": 5.4
+      },
+      "migracao_eja": {
+        "total": 4.0,
+        "1a": 3.5,
+        "2a": 6.2,
+        "3a": 1.8
+      },
+      "repetencia": {
+        "total": 4.5,
+        "1a": 6.1,
+        "2a": 4.2,
+        "3a": 2.6
+      },
+      "promocao": {
+        "total": 79.7,
+        "1a": 78.9,
+        "2a": 72.7,
+        "3a": 90.2
+      }
+    }
+  ],
+  "achado_eja": {
+    "fatia_da_saida_que_e_eja_em_RO": 0.2532,
+    "migracao_eja_em_total_RO": 4.0,
+    "evasao_em_total_RO": 11.8,
+    "conclusao": "o cálculo do projeto não separa migração para EJA da evasão, então conta como evadido quem segue estudando em outra modalidade"
+  },
+  "achado_series": {
+    "oficial_RO_evasao_por_serie": {
+      "total": 11.8,
+      "1a": 11.5,
+      "2a": 16.9,
+      "3a": 5.4
+    },
+    "oficial_RO_eja_por_serie": {
+      "total": 4.0,
+      "1a": 3.5,
+      "2a": 6.2,
+      "3a": 1.8
+    },
+    "serie_de_maior_evasao_oficial": "2a",
+    "coorte_do_projeto": {
+      "transicao": "2023->2024",
+      "evasao_1a_para_2a": 0.0426,
+      "evasao_2a_para_3a": 0.048,
+      "transicao_de_maior_evasao": "2ª -> 3ª",
+      "padrao_concorda_com_oficial": true
+    }
+  },
+  "validacao_2021_2022_RO": {
+    "faixa_estimada_pelo_projeto": [
+      16.5,
+      18.6
+    ],
+    "comparavel_oficial": 18.3,
+    "componente_evasao": 13.7,
+    "componente_migracao_eja": 4.6,
+    "pesos_de_serie": {
+      "1a": 0.592,
+      "2a": 0.408
+    },
+    "origem_dos_pesos": "distribuição de matrícula por série de 2023 em RO, usada como aproximação porque o Censo não tem matrícula por série em 2021",
+    "dentro_da_faixa": true
+  },
+  "por_uf": [
+    {
+      "uf": "AC",
+      "escolas": 154,
+      "evasao_1a_para_2a": 0.0841,
+      "evasao_2a_para_3a": 0.0922
+    },
+    {
+      "uf": "AL",
+      "escolas": 227,
+      "evasao_1a_para_2a": 0.0832,
+      "evasao_2a_para_3a": 0.0745
+    },
+    {
+      "uf": "AM",
+      "escolas": 393,
+      "evasao_1a_para_2a": 0.0495,
+      "evasao_2a_para_3a": 0.0406
+    },
+    {
+      "uf": "AP",
+      "escolas": 120,
+      "evasao_1a_para_2a": 0.0942,
+      "evasao_2a_para_3a": 0.0615
+    },
+    {
+      "uf": "BA",
+      "escolas": 919,
+      "evasao_1a_para_2a": 0.1307,
+      "evasao_2a_para_3a": 0.0529
+    },
+    {
+      "uf": "CE",
+      "escolas": 675,
+      "evasao_1a_para_2a": 0.0338,
+      "evasao_2a_para_3a": 0.0445
+    },
+    {
+      "uf": "DF",
+      "escolas": 93,
+      "evasao_1a_para_2a": 0.1243,
+      "evasao_2a_para_3a": 0.1258
+    },
+    {
+      "uf": "ES",
+      "escolas": 280,
+      "evasao_1a_para_2a": 0.1187,
+      "evasao_2a_para_3a": 0.1332
+    },
+    {
+      "uf": "GO",
+      "escolas": 703,
+      "evasao_1a_para_2a": 0.0805,
+      "evasao_2a_para_3a": 0.1071
+    },
+    {
+      "uf": "MA",
+      "escolas": 729,
+      "evasao_1a_para_2a": 0.0683,
+      "evasao_2a_para_3a": 0.0606
+    },
+    {
+      "uf": "MG",
+      "escolas": 2359,
+      "evasao_1a_para_2a": 0.0446,
+      "evasao_2a_para_3a": 0.0593
+    },
+    {
+      "uf": "MS",
+      "escolas": 294,
+      "evasao_1a_para_2a": 0.0829,
+      "evasao_2a_para_3a": 0.076
+    },
+    {
+      "uf": "MT",
+      "escolas": 395,
+      "evasao_1a_para_2a": 0.1119,
+      "evasao_2a_para_3a": 0.1649
+    },
+    {
+      "uf": "PA",
+      "escolas": 678,
+      "evasao_1a_para_2a": -0.0283,
+      "evasao_2a_para_3a": 0.0947
+    },
+    {
+      "uf": "PB",
+      "escolas": 455,
+      "evasao_1a_para_2a": 0.0424,
+      "evasao_2a_para_3a": 0.0316
+    },
+    {
+      "uf": "PE",
+      "escolas": 761,
+      "evasao_1a_para_2a": 0.1041,
+      "evasao_2a_para_3a": 0.1088
+    },
+    {
+      "uf": "PI",
+      "escolas": 475,
+      "evasao_1a_para_2a": 0.0866,
+      "evasao_2a_para_3a": 0.0815
+    },
+    {
+      "uf": "PR",
+      "escolas": 1545,
+      "evasao_1a_para_2a": 0.0512,
+      "evasao_2a_para_3a": 0.04
+    },
+    {
+      "uf": "RJ",
+      "escolas": 1110,
+      "evasao_1a_para_2a": 0.0689,
+      "evasao_2a_para_3a": 0.062
+    },
+    {
+      "uf": "RN",
+      "escolas": 305,
+      "evasao_1a_para_2a": 0.0282,
+      "evasao_2a_para_3a": 0.0397
+    },
+    {
+      "uf": "RO",
+      "escolas": 183,
+      "evasao_1a_para_2a": 0.0691,
+      "evasao_2a_para_3a": 0.0932
+    },
+    {
+      "uf": "RR",
+      "escolas": 153,
+      "evasao_1a_para_2a": 0.0658,
+      "evasao_2a_para_3a": 0.0371
+    },
+    {
+      "uf": "RS",
+      "escolas": 1105,
+      "evasao_1a_para_2a": 0.0943,
+      "evasao_2a_para_3a": 0.09
+    },
+    {
+      "uf": "SC",
+      "escolas": 716,
+      "evasao_1a_para_2a": 0.0587,
+      "evasao_2a_para_3a": 0.0419
+    },
+    {
+      "uf": "SE",
+      "escolas": 182,
+      "evasao_1a_para_2a": 0.1496,
+      "evasao_2a_para_3a": 0.0878
+    },
+    {
+      "uf": "SP",
+      "escolas": 3808,
+      "evasao_1a_para_2a": -0.0484,
+      "evasao_2a_para_3a": -0.0219
+    },
+    {
+      "uf": "TO",
+      "escolas": 293,
+      "evasao_1a_para_2a": 0.0643,
+      "evasao_2a_para_3a": 0.0701
+    }
+  ],
+  "limitacoes": [
+    "As taxas oficiais vão até 2021/2022; o número principal do projeto, 2023->2024, não tem contraparte oficial publicada",
+    "Não existe arquivo oficial por escola, apenas Brasil, região, UF e município, então a validação externa por escola é impossível",
+    "O arquivo por UF separa Total, Pública e Privada, não Estadual; para Rondônia a leitura usou \"Pública\"",
+    "A comparação entre a coorte do projeto (2023->2024) e o padrão oficial (2021/2022) é de padrão entre séries, não validação, porque os anos são diferentes",
+    "Os pesos de série de 2021 são aproximados pela distribuição de 2023",
+    "Transferência entre escolas continua entrando como evasão no nível da escola"
+  ]
+}
