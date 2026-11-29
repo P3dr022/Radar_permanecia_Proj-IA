@@ -690,6 +690,92 @@ da retenção" é **interpretação, não resultado**.
 
 ---
 
+## Etapa E — curvas de aprendizado e ablação: falta dado ou falta sinal?
+
+**Script:** `21_curva_ablacao.py` · **Executada em 2026-11-29, roda em ~6min**
+
+**Pergunta:** o teto vem de falta de volume, de falta de diversidade de redes, ou de falta de
+sinal nos atributos? Até aqui as três hipóteses estavam misturadas.
+
+**Método:** hiperparâmetros **fixos** nos três experimentos, escolhidos uma vez, para isolar o
+efeito do dado da configuração. Cinco sorteios por ponto. Avaliação sempre nos mesmos sete
+estados reservados.
+
+### Curva por volume (Floresta, escolas sorteadas dentro dos mesmos 20 estados)
+
+| Escolas | ROC-AUC | Desvio | P@50 |
+|---:|---:|---:|---:|
+| 729 | 0,6420 | 0,0089 | 0,5840 |
+| 1.459 | 0,6634 | 0,0066 | 0,6840 |
+| 2.919 | 0,6657 | 0,0067 | 0,6960 |
+| 5.109 | 0,6745 | 0,0038 | 0,7440 |
+| 7.299 | 0,6804 | 0,0043 | 0,7520 |
+| 10.949 | 0,6813 | 0,0023 | 0,7600 |
+| **14.599** | **0,6831** | — | 0,7600 |
+
+**Dobrar o treino de 7.299 para 14.599 escolas rendeu +0,0027.** Saturada.
+
+### Curva por diversidade geográfica
+
+| Estados | Escolas médias | ROC-AUC | Desvio | P@50 |
+|---:|---:|---:|---:|---:|
+| 3 | 2.776 | 0,6452 | 0,0131 | 0,6120 |
+| 5 | 3.870 | 0,6721 | 0,0058 | 0,6320 |
+| 8 | 5.527 | 0,6649 | 0,0088 | 0,6600 |
+| 12 | 8.621 | 0,6777 | 0,0032 | 0,6880 |
+| 16 | 10.479 | 0,6794 | 0,0017 | 0,7520 |
+| **20** | **14.599** | **0,6839** | — | **0,7800** |
+
+O P@50 sobe muito mais que o ROC-AUC com a diversidade: de 0,6120 com 3 estados para 0,7800 com
+20. **Variedade de redes melhora sobretudo o topo da lista**, que é o que o uso exige.
+
+### Ablação cumulativa
+
+| Conjunto | Nº | GradBoost | Floresta | Logística | Árvore | KNN | Naive Bayes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| rendimento | 8 | 0,5690 | 0,5685 | 0,5720 | 0,5565 | 0,5480 | 0,5587 |
+| + distorção | 12 | 0,5889 | 0,5866 | 0,5916 | 0,5728 | 0,5588 | 0,5729 |
+| **+ porte** | 17 | 0,6685 | 0,6645 | **0,6747** | 0,6412 | 0,6565 | 0,6243 |
+| + infraestrutura | 35 | 0,6738 | 0,6687 | 0,6714 | 0,6383 | 0,6481 | 0,6158 |
+| + trajetória | 56 | 0,6813 | **0,6832** | 0,6769 | 0,6443 | 0,6645 | 0,6212 |
+
+Ganhos do melhor de cada conjunto: distorção **+0,0196**, porte **+0,0831**, infraestrutura
+**−0,0009**, trajetória **+0,0094**.
+
+### Veredito
+
+| Fonte de ganho | Medida | Ganho em ROC-AUC |
+|---|---|---:|
+| volume de escolas (total) | 729 → 14.599 | +0,0411 |
+| **volume, trecho final** | 7.299 → 14.599 | **+0,0027** |
+| diversidade geográfica | 3 → 20 estados | +0,0387 |
+| **conjunto de atributos** | rendimento → tudo | **+0,1112** |
+
+**O teto é informacional, não amostral.** Isso converte o resultado do projeto de "não
+conseguimos chegar a 0,70" em **"com estes indicadores não se chega"** — afirmação mais forte,
+e sustentada por experimento em vez de impressão.
+
+### Dois achados que corrigem leituras anteriores
+
+**O porte é o grupo mais importante, com folga (+0,0831)** — mais que todos os grupos que vêm
+depois dele somados. Isso corrige a conclusão da Etapa 4, que registrou que "o porte não
+melhorou a previsão": aquilo valia para o alvo de *aumento do abandono* e sob seleção por F1.
+Para o alvo de evasão e sob métricas de ordenação, matrícula, alunos por turma, alunos por
+docente e proporção em tempo integral são o que mais pesa — coerente com `prop_integral` ser o
+atributo de maior peso do modelo final.
+
+**Os 18 atributos de infraestrutura não contribuem nada (−0,0009).** Metade dos atributos de
+base é ruído para este alvo. Isso explica por que o INSE também falhou: o que falta não é
+descrever melhor o prédio nem o entorno socioeconômico, e sim o **fluxo de alunos**, que é o que
+porte e trajetória medem.
+
+### Saídas
+
+`resultados/etapa_e_curva_ablacao.json` · `resultados/etapa_e_ablacao.csv` ·
+`resultados/etapa_e_curvas.csv` · `graficos/etapa_e_curva_ablacao.png`
+
+---
+
 ## Etapa 14 — consolidação
 
 - Atualizar `14_relatorio.py` para mostrar **P@50 e P@200 ao lado da prevalência**, que é a
